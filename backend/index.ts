@@ -3,16 +3,20 @@ import dotenv from 'dotenv';
 import { connectToDB } from './db/connect.js';
 import userRouter from './src/router/UserRouter.js';
 import { errorMiddleware } from './src/middlewares/error.js';
+import cors from 'cors';
 dotenv.config();
-
+const PORT = process.env.PORT;
 const app = express();
 
-const PORT = process.env.PORT;
-
 app.use(express.json());
-app.use('/user/', userRouter);
+app.use(
+    cors({
+        origin: ['http://localhost:5173'],
+        credentials: true,
+    }),
+);
 
-app.get('', (req, res) => res.send('Hello'));
+app.use('/user', userRouter);
 
 connectToDB().then(() => {
     app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
