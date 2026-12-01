@@ -6,6 +6,7 @@ import { PasswordField } from '@/components/ui/passwordField';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@/components/schemas/authSchemas';
+import { useLogin } from '@/features/auth/hooks';
 export const LoginForm = () => {
     const {
         register,
@@ -14,14 +15,18 @@ export const LoginForm = () => {
     } = useForm({
         resolver: zodResolver(loginSchema),
     });
-    const onSubmit = async data => {
-        console.log(data);
+
+    const { mutate: loginUser, isPending, error } = useLogin();
+
+    const onSubmit = data => {
+        loginUser(data);
     };
+
     return (
         <form
             autoComplete='off'
             onSubmit={handleSubmit(onSubmit)}
-            noValidate='true'>
+            noValidate>
             <FieldGroup>
                 <Field data-invalid={!!errors.email}>
                     <FieldLabel htmlFor='fieldgroup-email'>Електронна пошта</FieldLabel>
@@ -38,10 +43,12 @@ export const LoginForm = () => {
                     {...register('password')}
                 />
                 <Button
+                    disabled={isPending}
                     className='w-full py-5'
                     type='submit'>
-                    Увійти
+                    {isPending ? 'Вхід...' : 'Увійти'}
                 </Button>
+                {error && <FieldError>{error.message}</FieldError>}
             </FieldGroup>
         </form>
     );

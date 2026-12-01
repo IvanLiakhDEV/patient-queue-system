@@ -6,7 +6,10 @@ import { PasswordField } from '@/components/ui/passwordField';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '@/components/schemas/authSchemas';
-export const RegistrationForm = () => {
+import { useRegister } from '@/features/auth/hooks';
+
+export const RegistrationForm = ({ onSwitchTab }) => {
+    const { mutate: registerUser, isPending, error } = useRegister();
     const {
         register,
         handleSubmit,
@@ -14,15 +17,21 @@ export const RegistrationForm = () => {
     } = useForm({
         resolver: zodResolver(registerSchema),
     });
+
     const onSubmit = async data => {
-        console.log(data);
+        registerUser(data, {
+            onSuccess: () => {
+                onSwitchTab?.();
+            },
+        });
     };
+
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate='true'>
             <FieldGroup className='gap-4'>
-                <div className='flex  gap-4'>
+                <div className='flex gap-4'>
                     <Field data-invalid={!!errors.firstName}>
                         <FieldLabel htmlFor='fieldgroup-firstName'>Ім`я</FieldLabel>
                         <Input
@@ -58,10 +67,12 @@ export const RegistrationForm = () => {
                 <Field orientation='horizontal'>
                     <Button
                         className='w-full py-5'
-                        type='submit'>
-                        Створити аккаунт
+                        type='submit'
+                        disabled={isPending}>
+                        {isPending ? 'Реєстрація...' : 'Зареєструватися'}
                     </Button>
                 </Field>
+                {error && <FieldError>{error.message}</FieldError>}
             </FieldGroup>
         </form>
     );
