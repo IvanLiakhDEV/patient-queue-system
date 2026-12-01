@@ -34,12 +34,14 @@ export const AuthPage = () => {
                 <div className='grid grid-cols-2 bg-muted p-1 rounded-[12px] font-medium mb-4'>
                     <button
                         type='button'
+                        aria-pressed={activeTab === 'login'}
                         onClick={() => setActiveTab('login')}
                         className={cn(baseTabStyle, activeTab === 'login' ? activeTabStyle : inactiveTabStyle)}>
                         Вхід
                     </button>
                     <button
                         type='button'
+                        aria-pressed={activeTab === 'login'}
                         onClick={() => setActiveTab('register')}
                         className={cn(baseTabStyle, activeTab === 'register' ? activeTabStyle : inactiveTabStyle)}>
                         Реєстрація
