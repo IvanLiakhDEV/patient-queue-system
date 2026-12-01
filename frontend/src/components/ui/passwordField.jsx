@@ -3,17 +3,18 @@ import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { Field, FieldLabel, FieldError } from '@/components/ui/field';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group';
 
-export function PasswordField() {
+export function PasswordField({ error, ...props }) {
     const [visible, setVisible] = useState(false);
 
     return (
-        <Field>
+        <Field data-invalid={!!error}>
             <FieldLabel htmlFor='password'>Пароль</FieldLabel>
             <InputGroup>
                 <InputGroupInput
                     id='password'
                     type={visible ? 'text' : 'password'}
                     autoComplete='new-password'
+                    {...props}
                 />
                 <InputGroupAddon align='inline-end'>
                     <InputGroupButton
@@ -24,7 +25,7 @@ export function PasswordField() {
                     </InputGroupButton>
                 </InputGroupAddon>
             </InputGroup>
-            <FieldError>{}</FieldError>
+            {error && <FieldError>{error.message}</FieldError>}
         </Field>
     );
 }
