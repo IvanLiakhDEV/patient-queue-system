@@ -18,10 +18,7 @@ export class UserController {
         });
     });
     static getMe = catchAsyncErrors(async (req, res) => {
-        if (!req.user) {
-            throw new AppError('Спочатку авторизуйтеся', 401);
-        }
-        const user = await getUser(req.user._id);
-        res.status(200).json({ success: true, data: user });
+        if (!req.user) throw new AppError('Спочатку авторизуйтеся', 401);
+        res.status(200).json({ success: true, data: req.user });
     });
 }
