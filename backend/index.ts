@@ -4,6 +4,7 @@ import { connectToDB } from './db/connect.js';
 import userRouter from './src/router/UserRouter.js';
 import { errorMiddleware } from './src/middlewares/error.js';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 dotenv.config();
 const PORT = process.env.PORT;
 const app = express();
@@ -15,6 +16,7 @@ app.use(
         credentials: true,
     }),
 );
+app.use(cookieParser());
 
 app.use('/user', userRouter);
 

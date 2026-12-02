@@ -1,3 +1,4 @@
+import { Types } from 'mongoose';
 import type { LoginBody, RegisterBody } from './../zodSchemas/userSchema.ts';
 import { AppError } from '../utils/error.js';
 import User from '../models/User.js';
@@ -24,4 +25,10 @@ export const loginUser = async (data: LoginBody) => {
     await User.findByIdAndUpdate(user._id, { refreshToken });
 
     return { user, accessToken, refreshToken };
+};
+
+export const getUser = async (id: Types.ObjectId | string) => {
+    const user = await User.findById(id);
+    if (!user) throw new AppError('Користувач не знайдений', 404);
+    return user;
 };
