@@ -14,7 +14,7 @@ export const AuthPage = () => {
     return (
         <div className='bg-background p-4 flex flex-col gap-4 min-h-screen'>
             <div>
-                <header className='flex gap-4 max-h-min  font-bold items-center mb-6'>
+                <header className='flex gap-4 max-h-min font-bold items-center mb-6'>
                     <ActivityIcon
                         alt='Logo'
                         className='max-w-[1em] max-h-[1em] text-[#fcb603]'
@@ -41,13 +41,13 @@ export const AuthPage = () => {
                     </button>
                     <button
                         type='button'
-                        aria-pressed={activeTab === 'login'}
+                        aria-pressed={activeTab === 'register'}
                         onClick={() => setActiveTab('register')}
                         className={cn(baseTabStyle, activeTab === 'register' ? activeTabStyle : inactiveTabStyle)}>
                         Реєстрація
                     </button>
                 </div>
-                {activeTab === 'login' ? <LoginForm /> : <RegistrationForm />}
+                {activeTab === 'login' ? <LoginForm /> : <RegistrationForm onSwitchTab={() => setActiveTab('login')} />}
             </div>
         </div>
     );
