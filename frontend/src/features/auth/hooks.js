@@ -1,5 +1,5 @@
-import { useMutation } from '@tanstack/react-query';
-import { login, register } from './api';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { getMe, login, register } from './api';
 import queryClient from '@/lib/queryClient';
 
 export const useLogin = () =>
@@ -11,3 +11,22 @@ export const useRegister = () =>
     useMutation({
         mutationFn: register,
     });
+export const useAuth = () => {
+    const {
+        data: user,
+        isLoading,
+        isError,
+    } = useQuery({
+        queryKey: ['auth', 'me'],
+        queryFn: getMe,
+        staleTime: 1000 * 60 * 5,
+        retry: false,
+    });
+
+    return {
+        user: user ?? null,
+        isAuthenticated: !!user,
+        isLoading,
+        isError,
+    };
+};

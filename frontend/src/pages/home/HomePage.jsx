@@ -1,5 +1,6 @@
 import React from 'react';
-
+import { useAuth } from '@/features/auth/hooks';
 export const HomePage = () => {
-    return <div>HomePage</div>;
+    const { user, isAuthenticated, isLoading, isError } = useAuth();
+    return <div>{isLoading ? 'Завантаження' : user && user.firstName}</div>;
 };
