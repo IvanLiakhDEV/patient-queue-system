@@ -2,7 +2,8 @@ import { Types } from 'mongoose';
 import type { LoginBody, RegisterBody } from './../zodSchemas/userSchema.ts';
 import { AppError } from '../utils/error.js';
 import User from '../models/User.js';
-import { getAccessToken, getRefreshToken } from './TokenService.js';
+import { getAccessToken, getRefreshToken, verifyRefreshToken } from './TokenService.js';
+import { sendTokens } from '../utils/tokens.js';
 
 export const registerNewUser = async (data: RegisterBody) => {
     const checkIfExist = await User.findOne({ email: data.email });
@@ -31,4 +32,14 @@ export const getUser = async (id: Types.ObjectId | string) => {
     const user = await User.findById(id);
     if (!user) throw new AppError('Користувач не знайдений', 404);
     return user;
+};
+
+export const renewTokens = async (oldToken: string): Promise<{ accessToken: string; refreshToken: string }> => {
+    if (!oldToken) throw new AppError('Refresh токен відсутній', 401);
+    const { id } = verifyRefreshToken(oldToken);
+    const refreshToken = getRefreshToken(id);
+    const user = await User.findOneAndUpdate({ _id: id, refreshToken: oldToken }, { refreshToken });
+    if (!user) throw new AppError('Недійсний refresh токен', 401);
+
+    return { accessToken: getAccessToken(id), refreshToken };
 };

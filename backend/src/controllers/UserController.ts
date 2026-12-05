@@ -1,4 +1,5 @@
-import { getUser, loginUser, registerNewUser } from '../services/UserService.js';
+import { Request } from 'express';
+import { getUser, loginUser, registerNewUser, renewTokens } from '../services/UserService.js';
 import { catchAsyncErrors } from '../utils/catchAsyncErrors.js';
 import { AppError } from '../utils/error.js';
 import { sendTokens } from '../utils/tokens.js';
@@ -20,5 +21,11 @@ export class UserController {
     static getMe = catchAsyncErrors(async (req, res) => {
         if (!req.user) throw new AppError('Спочатку авторизуйтеся', 401);
         res.status(200).json({ success: true, data: req.user });
+    });
+    static refresh = catchAsyncErrors(async (req, res) => {
+        const oldRefreshToken: string = req.cookies.refreshToken;
+        const { accessToken, refreshToken } = await renewTokens(oldRefreshToken);
+        sendTokens(res, accessToken, refreshToken);
+        res.status(200).json({ success: true });
     });
 }

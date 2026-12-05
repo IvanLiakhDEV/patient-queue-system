@@ -7,6 +7,7 @@ const userRouter = Router();
 
 userRouter.post('/register', validateRequest(registerSchema, 'body'), UserController.register);
 userRouter.post('/login', validateRequest(loginSchema, 'body'), UserController.login);
+userRouter.post('/refresh', UserController.refresh);
 userRouter.get('/me', verifyJWT, UserController.getMe);
 
 export default userRouter;
