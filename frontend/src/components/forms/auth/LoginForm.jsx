@@ -7,9 +7,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '@/components/schemas/authSchemas';
 import { useLogin } from '@/features/auth/hooks';
-import { useNavigate } from 'react-router';
 export const LoginForm = () => {
-    const navigate = useNavigate();
     const {
         register,
         handleSubmit,
@@ -23,12 +21,6 @@ export const LoginForm = () => {
     const onSubmit = data => {
         loginUser(data);
     };
-
-    useEffect(() => {
-        if (isSuccess) {
-            navigate('/', { replace: true });
-        }
-    }, [isSuccess]);
 
     return (
         <form
