@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { getMe, login, register } from './api';
+import { getMe, login, logout, register } from './api';
 import queryClient from '@/lib/queryClient';
+import { clearSession } from './session';
 
 export const useLogin = () =>
     useMutation({
@@ -10,6 +11,11 @@ export const useLogin = () =>
 export const useRegister = () =>
     useMutation({
         mutationFn: register,
+    });
+export const useLogout = () =>
+    useMutation({
+        mutationFn: logout,
+        onSuccess: clearSession,
     });
 export const useAuth = () => {
     const {

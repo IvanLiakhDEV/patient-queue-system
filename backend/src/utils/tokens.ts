@@ -6,3 +6,7 @@ export const sendTokens = (res: Response, accessToken: string, refreshToken: str
     res.cookie('accessToken', accessToken, { ...cookieOptions, maxAge: 15 * 60 * 1000 });
     res.cookie('refreshToken', refreshToken, { ...cookieOptions, maxAge: 30 * 24 * 60 * 60 * 1000 });
 };
+export const clearTokens = (res: Response) => {
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+};

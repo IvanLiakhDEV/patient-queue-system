@@ -27,3 +27,12 @@ export const getMe = async () => {
         throw new Error(message);
     }
 };
+export const logout = async () => {
+    try {
+        const response = await api.post('user/logout');
+        return response.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Під час виходу з аккаунта сталася помилка';
+        throw new Error(message);
+    }
+};

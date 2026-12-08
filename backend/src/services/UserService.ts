@@ -1,7 +1,7 @@
 import { Types } from 'mongoose';
 import type { LoginBody, RegisterBody } from './../zodSchemas/userSchema.ts';
 import { AppError } from '../utils/error.js';
-import User from '../models/User.js';
+import User, { IUser } from '../models/User.js';
 import { getAccessToken, getRefreshToken, verifyRefreshToken } from './TokenService.js';
 import { sendTokens } from '../utils/tokens.js';
 
@@ -27,7 +27,9 @@ export const loginUser = async (data: LoginBody) => {
 
     return { user, accessToken, refreshToken };
 };
-
+export const logoutUser = async (id: Types.ObjectId) => {
+    await User.findByIdAndUpdate(id, { $set: { refreshToken: null } });
+};
 export const getUser = async (id: Types.ObjectId | string) => {
     const user = await User.findById(id);
     if (!user) throw new AppError('Користувач не знайдений', 404);
