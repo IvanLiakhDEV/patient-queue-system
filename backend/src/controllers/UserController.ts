@@ -1,8 +1,8 @@
 import { Request } from 'express';
-import { getUser, loginUser, registerNewUser, renewTokens } from '../services/UserService.js';
+import { getUser, loginUser, logoutUser, registerNewUser, renewTokens } from '../services/UserService.js';
 import { catchAsyncErrors } from '../utils/catchAsyncErrors.js';
 import { AppError } from '../utils/error.js';
-import { sendTokens } from '../utils/tokens.js';
+import { clearTokens, sendTokens } from '../utils/tokens.js';
 
 export class UserController {
     static register = catchAsyncErrors(async (req, res) => {
@@ -16,6 +16,14 @@ export class UserController {
             success: true,
             message: 'Авторизація успішна',
             data: user,
+        });
+    });
+    static logout = catchAsyncErrors(async (req, res) => {
+        const user = req.user!;
+        await logoutUser(user._id);
+        clearTokens(res);
+        res.status(200).json({
+            success: true,
         });
     });
     static getMe = catchAsyncErrors(async (req, res) => {
