@@ -44,7 +44,6 @@ export const createDoctorSchema = z
                 });
             }
             seenDays.add(day.dayOfWeek);
-
             const workMinutes = timeToMinutes(day.endTime) - timeToMinutes(day.startTime);
             if (workMinutes > 0 && workMinutes < data.appointmentDuration) {
                 ctx.addIssue({
@@ -56,4 +55,11 @@ export const createDoctorSchema = z
         });
     });
 
+export const getDoctorsQuerySchema = z.object({
+    search: z.string().trim().max(50).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+});
+
 export type CreateDoctorBody = z.infer<typeof createDoctorSchema>;
+export type getDoctorsQuery = z.infer<typeof getDoctorsQuerySchema>;
