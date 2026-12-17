@@ -3,12 +3,18 @@ import { verifyJWT } from '../middlewares/verifyJWT.js';
 import { requireRole } from '../middlewares/role.js';
 import { AdminController } from '../controllers/AdminController.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
-import { createDoctorSchema } from '../zodSchemas/doctorSchema.js';
+import { createDoctorSchema, doctorIdParamsSchema, updateDoctorSchema } from '../zodSchemas/doctorSchema.js';
 
 const adminRouter = Router();
 
 adminRouter.use(verifyJWT, requireRole('admin'));
 
 adminRouter.post('/doctors', validateRequest(createDoctorSchema, 'body'), AdminController.createDoctor);
+adminRouter.patch(
+    '/doctors/:id',
+    validateRequest(doctorIdParamsSchema, 'params'),
+    validateRequest(updateDoctorSchema, 'body'),
+    AdminController.updateDoctor,
+);
 
 export default adminRouter;
