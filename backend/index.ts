@@ -6,6 +6,7 @@ import { errorMiddleware } from './src/middlewares/error.js';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import adminRouter from './src/router/AdminRouter.js';
+import { doctorRouter } from './src/router/DoctorRouter.js';
 dotenv.config();
 const PORT = process.env.PORT;
 const app = express();
@@ -21,6 +22,7 @@ app.use(cookieParser());
 
 app.use('/user', userRouter);
 app.use('/admin', adminRouter);
+app.use('/doctor', doctorRouter);
 
 connectToDB().then(() => {
     app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
