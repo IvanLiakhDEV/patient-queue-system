@@ -2,7 +2,8 @@ import type { QueryFilter } from 'mongoose';
 import { Doctor } from '../models/Doctor.js';
 import type { DoctorDocument } from '../models/Doctor.js';
 import User from '../models/User.js';
-import { getDoctorsQuery } from '../zodSchemas/doctorSchema.js';
+import { DoctorIdParams, getDoctorsQuery } from '../zodSchemas/doctorSchema.js';
+import { AppError } from '../utils/error.js';
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -41,4 +42,18 @@ export const getDoctors = async ({ search, page, limit }: getDoctorsQuery, inclu
             totalPages: Math.ceil(total / limit),
         },
     };
+};
+export const getDoctorById = async (id: string, includeInactive: boolean) => {
+    const filter: QueryFilter<DoctorDocument> = { _id: id };
+    if (!includeInactive) filter.isActive = true;
+
+    const userFields = includeInactive ? 'firstName lastName email' : 'firstName lastName';
+
+    const doctor = await Doctor.findOne(filter).populate('userId', userFields).lean();
+
+    if (!doctor) {
+        throw new AppError('Лікаря не знайдено', 404);
+    }
+
+    return doctor;
 };

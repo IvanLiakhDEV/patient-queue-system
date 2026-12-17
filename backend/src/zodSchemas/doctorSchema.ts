@@ -61,5 +61,10 @@ export const getDoctorsQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
+export const doctorIdParamsSchema = z.object({
+    id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Некоректний ID лікаря'),
+});
+
+export type DoctorIdParams = z.infer<typeof doctorIdParamsSchema>;
 export type CreateDoctorBody = z.infer<typeof createDoctorSchema>;
 export type getDoctorsQuery = z.infer<typeof getDoctorsQuerySchema>;

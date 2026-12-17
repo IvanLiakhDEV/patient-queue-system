@@ -1,4 +1,4 @@
-import { addDoctor } from '../services/AdminService.js';
+import { addDoctor, getDoctors } from '../services/AdminService.js';
 import { catchAsyncErrors } from '../utils/catchAsyncErrors.js';
 import { AppError } from '../utils/error.js';
 
