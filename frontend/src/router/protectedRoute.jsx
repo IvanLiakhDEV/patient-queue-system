@@ -1,9 +1,10 @@
 import { FullPageSpinner } from '@/components/ui/fullPageSpinner';
 import { useAuth } from '@/features/auth/hooks';
+import { getHomePath } from '@/features/auth/roles';
 import React from 'react';
 import { Outlet, useLocation, Navigate } from 'react-router';
 
-export const ProtectedRoute = () => {
+export const ProtectedRoute = ({ roles }) => {
     const { user, isLoading } = useAuth();
     const location = useLocation();
 
@@ -17,6 +18,14 @@ export const ProtectedRoute = () => {
                 to='/auth'
                 replace
                 state={{ from: location }}
+            />
+        );
+    }
+    if (roles && !roles.includes(user.role)) {
+        return (
+            <Navigate
+                to={getHomePath(user.role)}
+                replace
             />
         );
     }
