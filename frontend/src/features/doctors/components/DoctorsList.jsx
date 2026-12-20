@@ -1,5 +1,4 @@
 import React from 'react';
-import { useGetDoctors } from '@/features/doctors/hooks';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,

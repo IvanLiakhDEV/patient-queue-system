@@ -1,5 +1,5 @@
-import { getDoctors } from './api';
-import { useQuery } from '@tanstack/react-query';
+import { createDoctor, getDoctors } from './api';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const useGetDoctors = ({ search = '', page, limit }) => {
     return useQuery({
@@ -8,3 +8,7 @@ export const useGetDoctors = ({ search = '', page, limit }) => {
         placeholderData: prev => prev,
     });
 };
+export const useCreateDoctor = () =>
+    useMutation({
+        mutationFn: createDoctor,
+    });

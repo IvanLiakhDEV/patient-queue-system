@@ -11,3 +11,13 @@ export const getDoctors = async ({ search, page, limit }) => {
         throw new Error(message);
     }
 };
+
+export const createDoctor = async data => {
+    try {
+        const response = await api.post(`/admin/doctors`, data);
+        return response.data.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Сталася помилка під час створення лікаря';
+        throw new Error(message);
+    }
+};

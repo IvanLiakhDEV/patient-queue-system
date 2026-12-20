@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
-import { DoctorsList } from '@/components/doctor/DoctorsList';
+import { DoctorsList } from '@/features/doctors/components/DoctorsList';
 import { useGetDoctors } from '@/features/doctors/hooks';
 import {
     Pagination,
@@ -12,6 +12,7 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from '@/components/ui/pagination';
+import { CreateDoctorDialog } from '@/features/doctors/components/CreateDoctorDialog';
 
 export const Doctors = () => {
     const [page, setPage] = useState(1);
@@ -23,13 +24,18 @@ export const Doctors = () => {
     const pages = new Set([1, totalPages, page - 1, page, page + 1]);
     const pageNumbers = [...pages].filter(n => n >= 1 && n <= totalPages).sort((a, b) => a - b);
 
+    const [showDialog, setShowDialog] = useState(false);
+
     return (
         <div className='space-y-6'>
             <header className='flex flex-wrap items-center justify-between gap-3'>
                 <h1 className='text-2xl font-semibold text-foreground'>Керування лікарями</h1>
                 <Button
                     size='lg'
-                    className='cursor-pointer'>
+                    className='cursor-pointer'
+                    onClick={() => {
+                        setShowDialog(true);
+                    }}>
                     <Plus className='size-4' />
                     Додати лікаря
                 </Button>
@@ -97,6 +103,10 @@ export const Doctors = () => {
                         </PaginationContent>
                     </Pagination>
                 )}
+                <CreateDoctorDialog
+                    open={showDialog}
+                    onOpenChange={setShowDialog}
+                />
             </main>
         </div>
     );
