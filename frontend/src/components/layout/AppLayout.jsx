@@ -43,7 +43,7 @@ export const AppLayout = () => {
                 </div>
             </header>
 
-            <main className={cn('mx-auto w-full max-w-7xl flex-1 px-4 py-5', showBottomNav && 'pb-24 sm:pb-6')}>
+            <main className={cn('mx-auto w-full max-w-7xl flex-1 px-4 py-10', showBottomNav && 'pb-24 sm:pb-6')}>
                 <Outlet />
             </main>
 

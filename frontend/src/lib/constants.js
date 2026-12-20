@@ -7,3 +7,12 @@ export const NAV_ICONS = {
     '/doctor/queue': ClipboardList,
     '/admin/doctors': Users,
 };
+export const DAY_LABELS = {
+    0: 'Нд',
+    1: 'Пн',
+    2: 'Вт',
+    3: 'Ср',
+    4: 'Чт',
+    5: 'Пт',
+    6: 'Сб',
+};
