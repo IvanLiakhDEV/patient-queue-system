@@ -1,0 +1,13 @@
+import { api } from '@/lib/api';
+
+export const getDoctors = async ({ search, page, limit }) => {
+    try {
+        const response = await api.get(`/doctor`, {
+            params: { search, page, limit },
+        });
+        return response.data.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Сталася помилка під час отримання даних про лікарів';
+        throw new Error(message);
+    }
+};
