@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -11,7 +11,34 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn, formatWorkingDays } from '@/lib/utils';
 import { MoreHorizontalIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { ToggleDoctorDialog } from './ToggleDoctorDialog';
+import { useUpdateDoctor } from '../hooks';
+import { toast } from '@/components/ui/toast';
+
 export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
+    const [doctorToToggle, setDoctorToToggle] = useState(null);
+
+    const { mutate: updateDoctor, isPending: isUpdating, error: updateError, reset: resetUpdate } = useUpdateDoctor();
+
+    const handleUpdateDoctor = ({ id, data, onSuccess }) => {
+        if (!id) return;
+        updateDoctor(
+            { id, data },
+            {
+                onSuccess: () => {
+                    onSuccess?.();
+                },
+            },
+        );
+    };
+
+    const handleOpenChange = nextOpen => {
+        if (!nextOpen) {
+            setDoctorToToggle(null);
+            resetUpdate();
+        }
+    };
+
     return (
         <div className='overflow-x-auto rounded-2xl border border-border bg-card'>
             <Table>
@@ -67,7 +94,7 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                                 <TableRow
                                     key={doctor._id}
                                     className='transition-colors hover:bg-muted/40'>
-                                    <TableCell className=' p-4'>
+                                    <TableCell className='p-4'>
                                         <div className='font-semibold text-foreground'>{fullName}</div>
                                         <div className='text-xs text-muted-foreground'>{doctor.userId?.email}</div>
                                     </TableCell>
@@ -75,12 +102,12 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                                     <TableCell className='tabular-nums'>
                                         {doctor.cabinet || '—'} / {doctor.floor || '—'}
                                     </TableCell>
-                                    <TableCell className=' tabular-nums'>
+                                    <TableCell className='tabular-nums'>
                                         {doctor.appointmentDuration ? `${doctor.appointmentDuration} хв` : '—'}
                                     </TableCell>
                                     <TableCell>{formatWorkingDays(doctor.schedule)}</TableCell>
                                     <TableCell>
-                                        <Badge variant={doctor.isActive ? '' : 'destructive'}>
+                                        <Badge variant={doctor.isActive ? 'default' : 'destructive'}>
                                             {doctor.isActive ? 'Активний' : 'Неактивний'}
                                         </Badge>
                                     </TableCell>
@@ -101,6 +128,10 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                                                 <DropdownMenuItem>Редагувати</DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem
+                                                    onClick={() => {
+                                                        resetUpdate();
+                                                        setDoctorToToggle(doctor);
+                                                    }}
                                                     className={cn(doctor.isActive && 'text-destructive focus:text-destructive')}>
                                                     {doctor.isActive ? 'Деактивувати' : 'Активувати'}
                                                 </DropdownMenuItem>
@@ -112,6 +143,29 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                         })}
                 </TableBody>
             </Table>
+
+            <ToggleDoctorDialog
+                doctor={doctorToToggle}
+                open={Boolean(doctorToToggle)}
+                onOpenChange={handleOpenChange}
+                isPending={isUpdating}
+                error={updateError}
+                onConfirm={doc => {
+                    if (!doc?._id) return;
+                    handleUpdateDoctor({
+                        id: doc._id,
+                        data: { isActive: !doc.isActive },
+                        onSuccess: () => {
+                            setDoctorToToggle(null);
+                            resetUpdate();
+                            toast.add({
+                                type: 'success',
+                                title: !doc.isActive ? 'Лікаря активовано' : 'Лікаря деактивовано',
+                            });
+                        },
+                    });
+                }}
+            />
         </div>
     );
 };

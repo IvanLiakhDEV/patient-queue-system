@@ -21,3 +21,13 @@ export const createDoctor = async data => {
         throw new Error(message);
     }
 };
+
+export const updateDoctor = async ({ id, data }) => {
+    try {
+        const response = await api.patch(`/admin/doctors/${id}`, data);
+        return response.data.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Сталася помилка під час оновлення даних лікаря';
+        throw new Error(message);
+    }
+};

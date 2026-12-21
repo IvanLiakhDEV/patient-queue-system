@@ -1,4 +1,5 @@
-import { createDoctor, getDoctors } from './api';
+import queryClient from '@/lib/queryClient';
+import { createDoctor, getDoctors, updateDoctor } from './api';
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 export const useGetDoctors = ({ search = '', page, limit }) => {
@@ -12,3 +13,11 @@ export const useCreateDoctor = () =>
     useMutation({
         mutationFn: createDoctor,
     });
+export const useUpdateDoctor = () => {
+    return useMutation({
+        mutationFn: ({ id, data }) => updateDoctor({ id, data }),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['doctors'] });
+        },
+    });
+};

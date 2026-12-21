@@ -13,6 +13,7 @@ import {
     PaginationPrevious,
 } from '@/components/ui/pagination';
 import { CreateDoctorDialog } from '@/features/doctors/components/CreateDoctorDialog';
+import { ToggleDoctorDialog } from '@/features/doctors/components/ToggleDoctorDialog';
 
 export const Doctors = () => {
     const [page, setPage] = useState(1);
