@@ -67,6 +67,12 @@ export const doctorIdParamsSchema = z.object({
 
 export const updateDoctorSchema = z
     .object({
+        firstName: z.string().trim().min(2, "Ім'я повинно містити щонайменше 2 символи").max(50, "Ім'я не може перевищувати 50 символів"),
+        lastName: z
+            .string()
+            .trim()
+            .min(2, 'Прізвище повинно містити щонайменше 2 символи')
+            .max(50, 'Прізвище не може перевищувати 50 символів'),
         specialty: z.string().trim().min(2, 'Вкажіть спеціальність').max(50),
         appointmentDuration: z.number().int().min(5, 'Тривалість прийому має бути не менше 5 хв').max(120, 'Тривалість прийому завелика'),
         cabinet: z.string().trim().min(1, 'Вкажіть кабінет').max(30),

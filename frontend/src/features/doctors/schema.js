@@ -1,5 +1,5 @@
 import { z } from 'zod';
-
+import { DAYS_OF_WEEK } from '@/lib/constants';
 const timeToMinutes = hhmm => {
     const [hours, minutes] = hhmm.split(':').map(Number);
     return hours * 60 + minutes;
@@ -71,6 +71,12 @@ export const createDoctorSchema = z
 
 export const updateDoctorSchema = z
     .object({
+        firstName: z.string().trim().min(2, "Ім'я повинно містити щонайменше 2 символи").max(50, "Ім'я не може перевищувати 50 символів"),
+        lastName: z
+            .string()
+            .trim()
+            .min(2, 'Прізвище повинно містити щонайменше 2 символи')
+            .max(50, 'Прізвище не може перевищувати 50 символів'),
         specialty: z.string().trim().min(2, 'Вкажіть спеціальність').max(50, 'Спеціальність не може перевищувати 50 символів'),
         appointmentDuration: z.coerce
             .number()
@@ -98,7 +104,7 @@ export const updateDoctorSchema = z
                 if (seenDays.has(day.dayOfWeek)) {
                     ctx.addIssue({
                         code: 'custom',
-                        message: `День тижня ${day.dayOfWeek} дублюється в розкладі`,
+                        message: `День тижня ${DAYS_OF_WEEK[day.dayOfWeek - 1].label} дублюється в розкладі`,
                         path: ['schedule', index, 'dayOfWeek'],
                     });
                 }

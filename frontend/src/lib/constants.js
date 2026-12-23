@@ -53,3 +53,12 @@ export const DOCTOR_SPECIALTIES = [
     'Ендоскопіст',
     'Лікар функціональної діагностики',
 ];
+export const DAYS_OF_WEEK = [
+    { value: 1, label: 'Понеділок' },
+    { value: 2, label: 'Вівторок' },
+    { value: 3, label: 'Середа' },
+    { value: 4, label: 'Четвер' },
+    { value: 5, label: "П'ятниця" },
+    { value: 6, label: 'Субота' },
+    { value: 0, label: 'Неділя' },
+];

@@ -14,9 +14,11 @@ import { Badge } from '@/components/ui/badge';
 import { ToggleDoctorDialog } from './ToggleDoctorDialog';
 import { useUpdateDoctor } from '../hooks';
 import { toast } from '@/components/ui/toast';
+import { EditDoctorDialog } from './EditDoctorDialog';
 
 export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
     const [doctorToToggle, setDoctorToToggle] = useState(null);
+    const [doctorToEdit, setDoctorToEdit] = useState(null);
 
     const { mutate: updateDoctor, isPending: isUpdating, error: updateError, reset: resetUpdate } = useUpdateDoctor();
 
@@ -125,7 +127,13 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                                                 }
                                             />
                                             <DropdownMenuContent align='end'>
-                                                <DropdownMenuItem>Редагувати</DropdownMenuItem>
+                                                <DropdownMenuItem
+                                                    onClick={() => {
+                                                        resetUpdate();
+                                                        setDoctorToEdit(doctor);
+                                                    }}>
+                                                    Редагувати
+                                                </DropdownMenuItem>
                                                 <DropdownMenuSeparator />
                                                 <DropdownMenuItem
                                                     onClick={() => {
@@ -164,6 +172,16 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                             });
                         },
                     });
+                }}
+            />
+            <EditDoctorDialog
+                doctor={doctorToEdit}
+                open={Boolean(doctorToEdit)}
+                onOpenChange={nextOpen => {
+                    if (!nextOpen) {
+                        setDoctorToEdit(null);
+                        resetUpdate();
+                    }
                 }}
             />
         </div>
