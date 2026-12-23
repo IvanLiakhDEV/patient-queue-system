@@ -1,8 +1,23 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { HomePage } from '../pages/home/HomePage.jsx';
 import { AuthPage } from '../pages/auth/AuthPage.jsx';
 import { GuestRoute } from './guestRoute.jsx';
 import { ProtectedRoute } from './protectedRoute.jsx';
+import { getHomePath, ROLES } from '@/features/auth/roles.js';
+import { AppLayout } from '@/components/layout/AppLayout.jsx';
+import { Doctors } from '@/pages/admin/doctors/Doctors.jsx';
+import { useAuth } from '@/features/auth/hooks.js';
+
+function RoleHome() {
+    const { user } = useAuth();
+    return (
+        <Navigate
+            to={getHomePath(user.role)}
+            replace
+        />
+    );
+}
+
 export const router = createBrowserRouter([
     {
         path: '/auth',
@@ -11,6 +26,17 @@ export const router = createBrowserRouter([
     },
     {
         element: <ProtectedRoute />,
-        children: [{ path: '/', index: true, element: <HomePage /> }],
+        children: [
+            {
+                element: <AppLayout />,
+                children: [
+                    { index: true, element: <RoleHome /> },
+                    {
+                        element: <ProtectedRoute roles={[ROLES.ADMIN]} />,
+                        children: [{ path: 'admin/doctors', element: <Doctors /> }],
+                    },
+                ],
+            },
+        ],
     },
 ]);

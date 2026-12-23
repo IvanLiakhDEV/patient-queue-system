@@ -16,23 +16,44 @@ export const addDoctor = async (data: CreateDoctorBody) => {
     });
 };
 export const updateDoctor = async (id: string, data: UpdateDoctorBody) => {
-    const doctor = await Doctor.findById(id);
-    if (!doctor) {
-        throw new AppError('Лікаря не знайдено', 404);
-    }
+    const { firstName, lastName, ...doctorFields } = data;
 
-    const nextDuration = data.appointmentDuration ?? doctor.appointmentDuration;
-    const nextSchedule = data.schedule ?? doctor.schedule;
-
-    for (const day of nextSchedule) {
-        const workMinutes = timeToMinutes(day.endTime) - timeToMinutes(day.startTime);
-        if (workMinutes < nextDuration) {
-            throw new AppError('Робочий день не може бути коротшим за тривалість прийому', 400);
+    return mongoose.connection.transaction(async session => {
+        const doctor = await Doctor.findById(id).session(session);
+        if (!doctor) {
+            throw new AppError('Лікаря не знайдено', 404);
         }
-    }
 
-    doctor.set(data);
-    await doctor.save();
+        const user = await User.findById(doctor.userId).session(session);
+        if (!user) {
+            throw new AppError('Користувача з таким id не знайдено', 404);
+        }
 
-    return doctor.populate('userId', 'firstName lastName email');
+        const userUpdates: { firstName?: string; lastName?: string } = {};
+        if (firstName !== undefined) userUpdates.firstName = firstName;
+        if (lastName !== undefined) userUpdates.lastName = lastName;
+
+        if (Object.keys(userUpdates).length > 0) {
+            user.set(userUpdates);
+            await user.save({ session });
+        }
+
+        const nextDuration = doctorFields.appointmentDuration ?? doctor.appointmentDuration;
+        const nextSchedule = doctorFields.schedule ?? doctor.schedule;
+
+        for (const day of nextSchedule) {
+            const workMinutes = timeToMinutes(day.endTime) - timeToMinutes(day.startTime);
+            if (workMinutes < nextDuration) {
+                throw new AppError('Робочий день не може бути коротшим за тривалість прийому', 400);
+            }
+        }
+
+        if (Object.keys(doctorFields).length > 0) {
+            doctor.set(doctorFields);
+            await doctor.save({ session });
+        }
+
+        await doctor.populate('userId', 'firstName lastName email');
+        return doctor;
+    });
 };
