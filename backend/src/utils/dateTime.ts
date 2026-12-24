@@ -39,6 +39,16 @@ export const zonedMinutesToUtc = (dateStr: string, minutesFromMidnight: number, 
     return new Date(targetUtcGuess - offsetMs);
 };
 
+/** Повертає дату YYYY-MM-DD у часовому поясі клініки для переданого Date */
+export const getClinicDateString = (date: Date, timeZone: string = CLINIC_TIMEZONE): string => {
+    return new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).format(date);
+};
+
 export const getClinicDayRangeUtc = (dateStr: string, timeZone: string = CLINIC_TIMEZONE) => {
     const dayStartUtc = zonedMinutesToUtc(dateStr, 0, timeZone);
 
