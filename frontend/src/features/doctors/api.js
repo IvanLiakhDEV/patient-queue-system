@@ -12,6 +12,28 @@ export const getDoctors = async ({ search, page, limit }) => {
     }
 };
 
+export const getDoctorById = async id => {
+    try {
+        const response = await api.get(`/doctor/${id}`);
+        return response.data.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Не вдалося завантажити дані лікаря';
+        throw new Error(message);
+    }
+};
+
+export const getDoctorSlots = async ({ doctorId, date }) => {
+    try {
+        const response = await api.get(`/doctor/${doctorId}/slots`, {
+            params: { date },
+        });
+        return response.data.data;
+    } catch (err) {
+        const message = err.response?.data?.message || err.response?.data?.error || 'Не вдалося завантажити вільні слоти';
+        throw new Error(message);
+    }
+};
+
 export const createDoctor = async data => {
     try {
         const response = await api.post(`/admin/doctors`, data);

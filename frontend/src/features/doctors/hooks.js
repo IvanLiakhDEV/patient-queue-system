@@ -1,5 +1,5 @@
 import queryClient from '@/lib/queryClient';
-import { createDoctor, getDoctors, updateDoctor } from './api';
+import { createDoctor, getDoctorById, getDoctors, getDoctorSlots, updateDoctor } from './api';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFieldArray } from 'react-hook-form';
 import { DAYS_OF_WEEK } from '@/lib/constants';
@@ -9,6 +9,22 @@ export const useGetDoctors = ({ search = '', page, limit }) => {
         queryKey: ['doctors', { search, page, limit }],
         queryFn: () => getDoctors({ search, page, limit }),
         placeholderData: prev => prev,
+    });
+};
+
+export const useGetDoctor = id => {
+    return useQuery({
+        queryKey: ['doctor', id],
+        queryFn: () => getDoctorById(id),
+        enabled: Boolean(id),
+    });
+};
+
+export const useGetDoctorSlots = ({ doctorId, date }) => {
+    return useQuery({
+        queryKey: ['doctor-slots', doctorId, date],
+        queryFn: () => getDoctorSlots({ doctorId, date }),
+        enabled: Boolean(doctorId && date),
     });
 };
 export const useCreateDoctor = () =>
