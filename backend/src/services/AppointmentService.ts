@@ -39,6 +39,18 @@ export const createAppointment = async (patientId: string, doctorId: string, sta
 
     const endTime = new Date(startTime.getTime() + doctor.appointmentDuration * 60_000);
 
+    // Якщо графік чи тривалість прийому лікаря змінилися, індекс startTime сам по собі не зловить перетин інтервалів
+    const hasOverlappingAppointment = await Appointment.exists({
+        doctorId,
+        status: 'booked',
+        startTime: { $lt: endTime },
+        endTime: { $gt: startTime },
+    });
+
+    if (hasOverlappingAppointment) {
+        throw new AppError('Цей час перетинається з уже існуючим записом', 409);
+    }
+
     try {
         return await Appointment.create({
             patientId,

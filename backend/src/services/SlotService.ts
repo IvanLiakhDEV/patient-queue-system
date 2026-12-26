@@ -11,11 +11,16 @@ export interface TimeSlot {
     time: string;
 }
 
+export interface BookedInterval {
+    startTime: Date;
+    endTime: Date;
+}
+
 export interface GenerateSlotsParams {
     date: string;
     schedule: readonly WorkingDay[];
     appointmentDuration: number;
-    bookedStartTimes?: readonly Date[];
+    bookedIntervals?: readonly BookedInterval[];
     now?: Date;
     timeZone?: string;
 }
@@ -25,7 +30,7 @@ export const generateSlotsForDay = ({
     date,
     schedule,
     appointmentDuration,
-    bookedStartTimes = [],
+    bookedIntervals = [],
     now = new Date(),
     timeZone = CLINIC_TIMEZONE,
 }: GenerateSlotsParams): TimeSlot[] => {
@@ -37,7 +42,10 @@ export const generateSlotsForDay = ({
 
     const workStartMinutes = timeToMinutes(workingDay.startTime);
     const workEndMinutes = timeToMinutes(workingDay.endTime);
-    const bookedTimestamps = new Set(bookedStartTimes.map(d => d.getTime()));
+    const bookedRanges = bookedIntervals.map(interval => ({
+        start: interval.startTime.getTime(),
+        end: interval.endTime.getTime(),
+    }));
     const durationMs = appointmentDuration * 60_000;
     const nowMs = now.getTime();
 
@@ -45,19 +53,21 @@ export const generateSlotsForDay = ({
 
     for (let current = workStartMinutes; current + appointmentDuration <= workEndMinutes; current += appointmentDuration) {
         const slotStart = zonedMinutesToUtc(date, current, timeZone);
+        const slotStartMs = slotStart.getTime();
 
-        if (slotStart.getTime() <= nowMs) {
+        if (slotStartMs <= nowMs) {
             continue;
         }
 
-        if (bookedTimestamps.has(slotStart.getTime())) {
+        const slotEndMs = slotStartMs + durationMs;
+        const hasOverlap = bookedRanges.some(range => slotStartMs < range.end && slotEndMs > range.start);
+        if (hasOverlap) {
             continue;
         }
 
-        const slotEnd = new Date(slotStart.getTime() + durationMs);
         slots.push({
             startTime: slotStart.toISOString(),
-            endTime: slotEnd.toISOString(),
+            endTime: new Date(slotEndMs).toISOString(),
             time: minutesToHHmm(current),
         });
     }
@@ -76,16 +86,17 @@ export const getAvailableSlots = async (doctorId: string, date: string, now: Dat
     const bookedAppointments = await Appointment.find({
         doctorId,
         status: 'booked',
-        startTime: { $gte: dayStartUtc, $lt: dayEndUtc },
+        startTime: { $lt: dayEndUtc },
+        endTime: { $gt: dayStartUtc },
     })
-        .select('startTime')
+        .select('startTime endTime')
         .lean();
 
     return generateSlotsForDay({
         date,
         schedule: doctor.schedule,
         appointmentDuration: doctor.appointmentDuration,
-        bookedStartTimes: bookedAppointments.map(appointment => appointment.startTime),
+        bookedIntervals: bookedAppointments,
         now,
         timeZone: CLINIC_TIMEZONE,
     });
