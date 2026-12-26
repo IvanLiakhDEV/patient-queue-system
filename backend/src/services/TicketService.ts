@@ -90,3 +90,45 @@ export const generateDailyTickets = async (dateStr?: string): Promise<GenerateDa
         totalTickets: existingTickets.length + ticketsToInsert.length,
     };
 };
+
+export const createTicketForAppointment = async (
+    appointmentId: string | Types.ObjectId,
+    doctorId: string | Types.ObjectId,
+    date: string,
+) => {
+    const existing = await Ticket.findOne({ appointmentId });
+    if (existing) {
+        return existing;
+    }
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const number = await getNextTicketNumber(doctorId, date);
+        try {
+            return await Ticket.create({
+                appointmentId,
+                doctorId,
+                number,
+                date,
+            });
+        } catch (err: unknown) {
+            const isDuplicate = typeof err === 'object' && err !== null && 'code' in err && err.code === 11000;
+            if (!isDuplicate || attempt === 2) {
+                throw err;
+            }
+        }
+    }
+};
+
+export const cancelTicketByAppointmentId = async (
+    appointmentId: string | Types.ObjectId,
+    session?: ClientSession,
+) => {
+    return Ticket.findOneAndUpdate(
+        {
+            appointmentId,
+            status: { $in: ['waiting', 'called', 'in_progress'] },
+        },
+        { status: 'cancelled' },
+        { new: true, session: session ?? null },
+    );
+};
