@@ -6,6 +6,7 @@ import { ProtectedRoute } from './protectedRoute.jsx';
 import { getHomePath, ROLES } from '@/features/auth/roles.js';
 import { AppLayout } from '@/components/layout/AppLayout.jsx';
 import { Doctors } from '@/pages/admin/doctors/Doctors.jsx';
+import { MyAppointmentsPage } from '@/pages/patient/appointments/MyAppointmentsPage.jsx';
 import { BookAppointmentPage } from '@/pages/patient/doctors/BookAppointmentPage.jsx';
 import { DoctorsPage } from '@/pages/patient/doctors/DoctorsPage.jsx';
 import { useAuth } from '@/features/auth/hooks.js';
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
                         children: [
                             { path: 'doctors', element: <DoctorsPage /> },
                             { path: 'doctors/:id', element: <BookAppointmentPage /> },
+                            { path: 'appointments', element: <MyAppointmentsPage /> },
                         ],
                     },
                     {
