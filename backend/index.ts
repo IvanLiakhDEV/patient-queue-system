@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import adminRouter from './src/router/AdminRouter.js';
 import { appointmentRouter } from './src/router/AppointmentRouter.js';
 import { doctorRouter } from './src/router/DoctorRouter.js';
+import { startDailyTicketsJob } from './src/jobs/dailyTicketsJob.js';
 dotenv.config();
 const PORT = process.env.PORT;
 const app = express();
@@ -27,6 +28,7 @@ app.use('/doctor', doctorRouter);
 app.use('/appointments', appointmentRouter);
 
 connectToDB().then(() => {
+    startDailyTicketsJob();
     app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
 });
 

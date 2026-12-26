@@ -4,6 +4,7 @@ import { requireRole } from '../middlewares/role.js';
 import { AdminController } from '../controllers/AdminController.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
 import { createDoctorSchema, doctorIdParamsSchema, updateDoctorSchema } from '../zodSchemas/doctorSchema.js';
+import { generateTicketsSchema } from '../zodSchemas/ticketSchema.js';
 
 const adminRouter = Router();
 
@@ -16,5 +17,6 @@ adminRouter.patch(
     validateRequest(updateDoctorSchema, 'body'),
     AdminController.updateDoctor,
 );
+adminRouter.post('/tickets/generate', validateRequest(generateTicketsSchema, 'body'), AdminController.generateDailyTickets);
 
 export default adminRouter;

@@ -1,6 +1,8 @@
 import { addDoctor, updateDoctor } from '../services/AdminService.js';
+import { generateDailyTickets } from '../services/TicketService.js';
 import { catchAsyncErrors } from '../utils/catchAsyncErrors.js';
-import { DoctorIdParams, UpdateDoctorBody } from '../zodSchemas/doctorSchema.js';
+import { DoctorIdParams } from '../zodSchemas/doctorSchema.js';
+import { GenerateTicketsBody } from '../zodSchemas/ticketSchema.js';
 
 export class AdminController {
     static createDoctor = catchAsyncErrors(async (req, res) => {
@@ -11,5 +13,10 @@ export class AdminController {
         const { id } = res.locals.params as DoctorIdParams;
         const doctor = await updateDoctor(id, req.body);
         res.status(200).json({ data: doctor });
+    });
+    static generateDailyTickets = catchAsyncErrors(async (req, res) => {
+        const { date } = (req.body ?? {}) as GenerateTicketsBody;
+        const data = await generateDailyTickets(date);
+        res.status(200).json({ success: true, data, message: 'Талони згенеровано' });
     });
 }
