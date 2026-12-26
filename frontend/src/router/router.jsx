@@ -9,6 +9,7 @@ import { Doctors } from '@/pages/admin/doctors/Doctors.jsx';
 import { MyAppointmentsPage } from '@/pages/patient/appointments/MyAppointmentsPage.jsx';
 import { BookAppointmentPage } from '@/pages/patient/doctors/BookAppointmentPage.jsx';
 import { DoctorsPage } from '@/pages/patient/doctors/DoctorsPage.jsx';
+import { MyTicketPage } from '@/pages/patient/ticket/MyTicketPage.jsx';
 import { useAuth } from '@/features/auth/hooks.js';
 
 function RoleHome() {
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
                             { path: 'doctors', element: <DoctorsPage /> },
                             { path: 'doctors/:id', element: <BookAppointmentPage /> },
                             { path: 'appointments', element: <MyAppointmentsPage /> },
+                            { path: 'ticket', element: <MyTicketPage /> },
                         ],
                     },
                     {
