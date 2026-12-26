@@ -1,8 +1,10 @@
+import type { QueryFilter } from 'mongoose';
 import { CLINIC_TIMEZONE } from '../config/clinic.js';
-import { Appointment } from '../models/Appointment.js';
+import { Appointment, type AppointmentDocument } from '../models/Appointment.js';
 import { Doctor } from '../models/Doctor.js';
 import { getClinicDateString } from '../utils/dateTime.js';
 import { AppError } from '../utils/error.js';
+import { type GetMyAppointmentsQuery } from '../zodSchemas/appointmentSchema.js';
 import { generateSlotsForDay } from './SlotService.js';
 
 const isMongoDuplicateError = (err: unknown): boolean => {
@@ -15,9 +17,7 @@ export const createAppointment = async (patientId: string, doctorId: string, sta
         throw new AppError('Неможливо записатися на минулий час', 400);
     }
 
-    const doctor = await Doctor.findOne({ _id: doctorId, isActive: true })
-        .select('appointmentDuration schedule')
-        .lean();
+    const doctor = await Doctor.findOne({ _id: doctorId, isActive: true }).select('appointmentDuration schedule').lean();
 
     if (!doctor) {
         throw new AppError('Лікаря не знайдено', 404);
@@ -52,4 +52,67 @@ export const createAppointment = async (patientId: string, doctorId: string, sta
         }
         throw err;
     }
+};
+
+export const getMyAppointments = async (patientId: string, { filter, page, limit }: GetMyAppointmentsQuery) => {
+    const now = new Date();
+    const isUpcoming = filter === 'upcoming';
+
+    const queryFilter: QueryFilter<AppointmentDocument> = isUpcoming
+        ? { patientId, status: 'booked', startTime: { $gte: now } }
+        : { patientId, $or: [{ status: { $ne: 'booked' } }, { startTime: { $lt: now } }] };
+
+    const sortOrder = isUpcoming ? 1 : -1;
+    const skip = (page - 1) * limit;
+
+    const [appointments, total] = await Promise.all([
+        Appointment.find(queryFilter)
+            .populate({
+                path: 'doctorId',
+                select: 'specialty cabinet floor appointmentDuration userId',
+                populate: {
+                    path: 'userId',
+                    select: 'firstName lastName',
+                },
+            })
+            .sort({ startTime: sortOrder })
+            .skip(skip)
+            .limit(limit)
+            .lean(),
+        Appointment.countDocuments(queryFilter),
+    ]);
+
+    return {
+        appointments,
+        pagination: {
+            total,
+            page,
+            limit,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
+
+export const cancelAppointment = async (appointmentId: string, patientId: string) => {
+    const appointment = await Appointment.findById(appointmentId);
+    if (!appointment) {
+        throw new AppError('Запис не знайдено', 404);
+    }
+
+    if (appointment.patientId.toString() !== patientId) {
+        throw new AppError('Доступ заборонено: це не ваш запис', 403);
+    }
+
+    if (appointment.status !== 'booked') {
+        throw new AppError('Можна скасувати лише активний запис', 400);
+    }
+
+    if (appointment.startTime.getTime() <= Date.now()) {
+        throw new AppError('Неможливо скасувати запис, час якого вже минув', 400);
+    }
+
+    appointment.status = 'cancelled';
+    await appointment.save();
+
+    return appointment;
 };
