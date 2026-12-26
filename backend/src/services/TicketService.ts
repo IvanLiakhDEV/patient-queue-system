@@ -132,3 +132,37 @@ export const cancelTicketByAppointmentId = async (
         { new: true, session: session ?? null },
     );
 };
+
+export const getMyTickets = async (patientId: string) => {
+    const todayDate = getClinicDateString(new Date(), CLINIC_TIMEZONE);
+    const { dayStartUtc, dayEndUtc } = getClinicDayRangeUtc(todayDate, CLINIC_TIMEZONE);
+
+    const appointments = await Appointment.find({
+        patientId,
+        status: { $in: ['booked', 'completed', 'no_show'] },
+        startTime: { $gte: dayStartUtc, $lt: dayEndUtc },
+    })
+        .select('_id')
+        .lean();
+
+    if (appointments.length === 0) {
+        return [];
+    }
+
+    return Ticket.find({
+        date: todayDate,
+        appointmentId: { $in: appointments.map(appointment => appointment._id) },
+        status: { $ne: 'cancelled' },
+    })
+        .populate('appointmentId', 'startTime endTime status')
+        .populate({
+            path: 'doctorId',
+            select: 'specialty cabinet floor appointmentDuration userId',
+            populate: {
+                path: 'userId',
+                select: 'firstName lastName',
+            },
+        })
+        .sort({ number: 1 })
+        .lean();
+};

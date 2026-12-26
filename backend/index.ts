@@ -8,6 +8,7 @@ import cookieParser from 'cookie-parser';
 import adminRouter from './src/router/AdminRouter.js';
 import { appointmentRouter } from './src/router/AppointmentRouter.js';
 import { doctorRouter } from './src/router/DoctorRouter.js';
+import { ticketRouter } from './src/router/TicketRouter.js';
 import { startDailyTicketsJob } from './src/jobs/dailyTicketsJob.js';
 dotenv.config();
 const PORT = process.env.PORT;
@@ -26,6 +27,7 @@ app.use('/user', userRouter);
 app.use('/admin', adminRouter);
 app.use('/doctor', doctorRouter);
 app.use('/appointments', appointmentRouter);
+app.use('/tickets', ticketRouter);
 
 connectToDB().then(() => {
     startDailyTicketsJob();
