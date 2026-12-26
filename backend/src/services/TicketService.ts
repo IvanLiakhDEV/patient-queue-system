@@ -1,5 +1,8 @@
 import type { ClientSession, Types } from 'mongoose';
+import { CLINIC_TIMEZONE } from '../config/clinic.js';
+import { Appointment } from '../models/Appointment.js';
 import { Ticket } from '../models/Ticket.js';
+import { getClinicDateString, getClinicDayRangeUtc } from '../utils/dateTime.js';
 
 export const getNextTicketNumber = async (
     doctorId: string | Types.ObjectId,
@@ -13,4 +16,77 @@ export const getNextTicketNumber = async (
         .lean();
 
     return (lastTicket?.number ?? 0) + 1;
+};
+
+export interface GenerateDailyTicketsResult {
+    date: string;
+    createdCount: number;
+    totalTickets: number;
+}
+
+export const generateDailyTickets = async (dateStr?: string): Promise<GenerateDailyTicketsResult> => {
+    const targetDate = dateStr ?? getClinicDateString(new Date(), CLINIC_TIMEZONE);
+    const { dayStartUtc, dayEndUtc } = getClinicDayRangeUtc(targetDate, CLINIC_TIMEZONE);
+
+    const appointments = await Appointment.find({
+        status: 'booked',
+        startTime: { $gte: dayStartUtc, $lt: dayEndUtc },
+    })
+        .sort({ startTime: 1 })
+        .select('_id doctorId')
+        .lean();
+
+    if (appointments.length === 0) {
+        return { date: targetDate, createdCount: 0, totalTickets: 0 };
+    }
+
+    const existingTickets = await Ticket.find({
+        appointmentId: { $in: appointments.map(appointment => appointment._id) },
+    })
+        .select('appointmentId')
+        .lean();
+
+    const existingAppointmentIds = new Set(existingTickets.map(ticket => ticket.appointmentId.toString()));
+    const pendingAppointments = appointments.filter(
+        appointment => !existingAppointmentIds.has(appointment._id.toString()),
+    );
+
+    if (pendingAppointments.length === 0) {
+        return {
+            date: targetDate,
+            createdCount: 0,
+            totalTickets: existingTickets.length,
+        };
+    }
+
+    const uniqueDoctorIds = [...new Set(pendingAppointments.map(appointment => appointment.doctorId.toString()))];
+    const nextNumberByDoctor = new Map<string, number>();
+
+    await Promise.all(
+        uniqueDoctorIds.map(async doctorId => {
+            const nextNumber = await getNextTicketNumber(doctorId, targetDate);
+            nextNumberByDoctor.set(doctorId, nextNumber);
+        }),
+    );
+
+    const ticketsToInsert = pendingAppointments.map(appointment => {
+        const doctorKey = appointment.doctorId.toString();
+        const number = nextNumberByDoctor.get(doctorKey) ?? 1;
+        nextNumberByDoctor.set(doctorKey, number + 1);
+
+        return {
+            appointmentId: appointment._id,
+            doctorId: appointment.doctorId,
+            number,
+            date: targetDate,
+        };
+    });
+
+    await Ticket.insertMany(ticketsToInsert, { ordered: false });
+
+    return {
+        date: targetDate,
+        createdCount: ticketsToInsert.length,
+        totalTickets: existingTickets.length + ticketsToInsert.length,
+    };
 };
