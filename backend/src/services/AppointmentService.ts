@@ -1,4 +1,4 @@
-import type { QueryFilter } from 'mongoose';
+import mongoose, { type QueryFilter } from 'mongoose';
 import { CLINIC_TIMEZONE } from '../config/clinic.js';
 import { Appointment, type AppointmentDocument } from '../models/Appointment.js';
 import { Doctor } from '../models/Doctor.js';
@@ -6,6 +6,7 @@ import { getClinicDateString } from '../utils/dateTime.js';
 import { AppError } from '../utils/error.js';
 import { type GetMyAppointmentsQuery } from '../zodSchemas/appointmentSchema.js';
 import { generateSlotsForDay } from './SlotService.js';
+import { cancelTicketByAppointmentId, createTicketForAppointment } from './TicketService.js';
 
 const isMongoDuplicateError = (err: unknown): boolean => {
     return typeof err === 'object' && err !== null && 'code' in err && err.code === 11000;
@@ -52,12 +53,19 @@ export const createAppointment = async (patientId: string, doctorId: string, sta
     }
 
     try {
-        return await Appointment.create({
+        const appointment = await Appointment.create({
             patientId,
             doctorId,
             startTime,
             endTime,
         });
+
+        const todayDate = getClinicDateString(now, CLINIC_TIMEZONE);
+        if (clinicDate === todayDate) {
+            await createTicketForAppointment(appointment._id, doctorId, clinicDate);
+        }
+
+        return appointment;
     } catch (err) {
         if (isMongoDuplicateError(err)) {
             throw new AppError('Цей слот уже зайнятий. Оберіть інший час', 409);
@@ -123,8 +131,10 @@ export const cancelAppointment = async (appointmentId: string, patientId: string
         throw new AppError('Неможливо скасувати запис, час якого вже минув', 400);
     }
 
-    appointment.status = 'cancelled';
-    await appointment.save();
-
-    return appointment;
+    return mongoose.connection.transaction(async session => {
+        appointment.status = 'cancelled';
+        await appointment.save({ session });
+        await cancelTicketByAppointmentId(appointment._id, session);
+        return appointment;
+    });
 };
