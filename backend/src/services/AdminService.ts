@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { Appointment } from '../models/Appointment.js';
 import User from '../models/User.js';
 import { Doctor } from '../models/Doctor.js';
 import { AppError } from '../utils/error.js';
@@ -45,6 +46,21 @@ export const updateDoctor = async (id: string, data: UpdateDoctorBody) => {
             const workMinutes = timeToMinutes(day.endTime) - timeToMinutes(day.startTime);
             if (workMinutes < nextDuration) {
                 throw new AppError('Робочий день не може бути коротшим за тривалість прийому', 400);
+            }
+        }
+
+        if (doctor.isActive && doctorFields.isActive === false) {
+            const hasUpcomingAppointments = await Appointment.exists({
+                doctorId: doctor._id,
+                status: 'booked',
+                startTime: { $gte: new Date() },
+            }).session(session);
+
+            if (hasUpcomingAppointments) {
+                throw new AppError(
+                    'Неможливо деактивувати лікаря з активними майбутніми записами',
+                    409,
+                );
             }
         }
 
