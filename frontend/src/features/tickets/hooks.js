@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { getMyTickets } from './api';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { callNextPatient, completeVisit, getDoctorQueue, getMyTickets, markNoShow } from './api';
 
 export const useGetMyTickets = () => {
     return useQuery({
@@ -7,3 +7,25 @@ export const useGetMyTickets = () => {
         queryFn: getMyTickets,
     });
 };
+
+const queueKey = ['tickets', 'doctorQueue'];
+
+export const useGetDoctorQueue = () =>
+    useQuery({
+        queryKey: queueKey,
+        queryFn: getDoctorQueue,
+        staleTime: 0,
+    });
+
+const useQueueMutation = mutationFn => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn,
+        onSettled: () => queryClient.invalidateQueries({ queryKey: queueKey }),
+    });
+};
+
+export const useCallNextPatient = () => useQueueMutation(callNextPatient);
+export const useCompleteVisit = () => useQueueMutation(completeVisit);
+export const useMarkNoShow = () => useQueueMutation(markNoShow);
