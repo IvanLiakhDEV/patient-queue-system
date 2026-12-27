@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router';
-import { HomePage } from '../pages/home/HomePage.jsx';
+import { DoctorQueuePage } from '@/pages/doctor/queue/DoctorQueuePage.jsx';
 import { AuthPage } from '../pages/auth/AuthPage.jsx';
 import { GuestRoute } from './guestRoute.jsx';
 import { ProtectedRoute } from './protectedRoute.jsx';
@@ -43,6 +43,10 @@ export const router = createBrowserRouter([
                             { path: 'appointments', element: <MyAppointmentsPage /> },
                             { path: 'ticket', element: <MyTicketPage /> },
                         ],
+                    },
+                    {
+                        element: <ProtectedRoute roles={[ROLES.DOCTOR]} />,
+                        children: [{ path: 'doctor/queue', element: <DoctorQueuePage /> }],
                     },
                     {
                         element: <ProtectedRoute roles={[ROLES.ADMIN]} />,
