@@ -11,4 +11,9 @@ export class QueueController {
         const data = await queue.callNext(req.user!._id.toString());
         res.json({ success: true, data });
     });
+
+    static complete = catchAsyncErrors(async (req, res) => {
+        const data = await queue.completeTicket(req.user!._id.toString(), res.locals.params.ticketId);
+        res.json({ success: true, data });
+    });
 }

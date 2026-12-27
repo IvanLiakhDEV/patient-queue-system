@@ -1,3 +1,4 @@
+import { Appointment } from '../models/Appointment.js';
 import mongoose, { type ClientSession } from 'mongoose';
 import { Doctor } from '../models/Doctor.js';
 import { Ticket } from '../models/Ticket.js';
@@ -62,4 +63,31 @@ export const callNext = async (userId: string) => {
     return mongoose.connection.transaction(async session => ({
         nextTicket: await callNextTicket(scope, session),
     }));
+};
+
+export const completeTicket = async (userId: string, ticketId: string) => {
+    const status = 'completed';
+    const scope = await queueScope(userId);
+    return mongoose.connection.transaction(async session => {
+        const ticket = await Ticket.findOne({ ...scope, _id: ticketId })
+            .select('appointmentId number status calledAt completedAt')
+            .session(session);
+        if (!ticket) throw new AppError('Талон не знайдено', 404);
+        if (ticket.status !== 'called') {
+            throw new AppError('Талон не є поточним', 409);
+        }
+
+        const result = await Appointment.updateOne(
+            { _id: ticket.appointmentId, doctorId: scope.doctorId, status: 'booked' },
+            { status },
+            { session },
+        );
+        if (!result.matchedCount) throw new AppError('Активний запис не знайдено', 409);
+
+        ticket.status = status;
+        ticket.completedAt = new Date();
+        await ticket.save({ session });
+        const nextTicket = await callNextTicket(scope, session);
+        return { finishedTicket: ticket, nextTicket };
+    });
 };
