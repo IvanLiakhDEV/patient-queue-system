@@ -1,12 +1,36 @@
+import { toast } from '@/components/ui/toast';
 import { CurrentTicketCard } from '@/features/tickets/components/CurrentTicketCard';
 import { QueueTicketCard } from '@/features/tickets/components/QueueTicketCard';
 import { RefreshCw, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useGetDoctorQueue } from '@/features/tickets/hooks';
+import { useGetDoctorQueue, useCallNextPatient, useCompleteVisit } from '@/features/tickets/hooks';
 
 export const DoctorQueuePage = () => {
     const { data, isLoading, isFetching, isError, error, refetch } = useGetDoctorQueue();
     const { currentTicket, waitingTickets = [], finishedTickets = [] } = data ?? {};
+    const call = useCallNextPatient();
+    const complete = useCompleteVisit();
+    const busy = isFetching || call.isPending || complete.isPending;
+
+    const handleError = err => toast.add({ type: 'error', title: 'Помилка', description: err.message });
+
+    const handleCall = () => {
+        call.mutate(undefined, {
+            onSuccess: result => toast.add({
+                type: 'success',
+                title: result.nextTicket ? 'Пацієнта викликано' : 'У черзі немає пацієнтів',
+            }),
+            onError: handleError,
+        });
+    };
+
+    const handleComplete = () => {
+        complete.mutate(currentTicket._id, {
+            onSuccess: () => toast.add({ type: 'success', title: 'Прийом завершено' }),
+            onError: handleError,
+        });
+    };
+
     const empty = !currentTicket && !waitingTickets.length;
     const dateLabel = data && new Date(data.date + 'T12:00:00').toLocaleDateString('uk-UA', {
         weekday: 'long',
@@ -24,7 +48,7 @@ export const DoctorQueuePage = () => {
                 <Button
                     variant='outline'
                     className='h-11 text-base'
-                    disabled={isFetching}
+                    disabled={busy}
                     onClick={() => refetch()}>
                     <RefreshCw className={isFetching ? 'animate-spin' : ''} />
                     Оновити
@@ -51,6 +75,9 @@ export const DoctorQueuePage = () => {
                 <CurrentTicketCard
                     ticket={currentTicket}
                     next={waitingTickets[0]}
+                    disabled={busy}
+                    onCall={handleCall}
+                    onComplete={handleComplete}
                 />
             )}
             {!isError && waitingTickets.length > 0 && (
