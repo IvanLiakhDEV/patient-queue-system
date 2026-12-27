@@ -2,7 +2,7 @@ import { BellRing, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { QueueTicketCard } from './QueueTicketCard';
 
-export const CurrentTicketCard = ({ ticket, next, disabled, onCall, onComplete }) => (
+export const CurrentTicketCard = ({ ticket, next, disabled, onCall, onComplete, onNoShow }) => (
     <section className='space-y-3'>
         <h2 className='text-lg font-semibold'>Поточний пацієнт</h2>
         {ticket ? (
@@ -11,6 +11,9 @@ export const CurrentTicketCard = ({ ticket, next, disabled, onCall, onComplete }
                     <Button className='h-11 px-5 text-base' disabled={disabled} onClick={onComplete}>
                         <Check />
                         Завершити прийом
+                    </Button>
+                    <Button variant='outline' className='h-11 px-5 text-base' disabled={disabled} onClick={onNoShow}>
+                        Неявка
                     </Button>
                 </div>
             </QueueTicketCard>

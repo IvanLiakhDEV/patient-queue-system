@@ -1,33 +1,54 @@
+import { useRef, useState } from 'react';
+import { NoShowDialog } from '@/features/tickets/components/NoShowDialog';
 import { toast } from '@/components/ui/toast';
 import { CurrentTicketCard } from '@/features/tickets/components/CurrentTicketCard';
 import { QueueTicketCard } from '@/features/tickets/components/QueueTicketCard';
 import { RefreshCw, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useGetDoctorQueue, useCallNextPatient, useCompleteVisit } from '@/features/tickets/hooks';
+import { useGetDoctorQueue, useCallNextPatient, useCompleteVisit, useMarkNoShow } from '@/features/tickets/hooks';
 
 export const DoctorQueuePage = () => {
     const { data, isLoading, isFetching, isError, error, refetch } = useGetDoctorQueue();
     const { currentTicket, waitingTickets = [], finishedTickets = [] } = data ?? {};
     const call = useCallNextPatient();
     const complete = useCompleteVisit();
-    const busy = isFetching || call.isPending || complete.isPending;
+    const noShow = useMarkNoShow();
+    const [selectedId, setSelectedId] = useState(null);
+    const busy = noShow.isPending || isFetching || call.isPending || complete.isPending;
 
-    const handleError = err => toast.add({ type: 'error', title: 'Помилка', description: err.message });
+    const actionPending = useRef(false);
+
+    const runAction = (mutation, ticketId, onSuccess) => {
+        if (actionPending.current || busy) return;
+        actionPending.current = true;
+        mutation.mutate(ticketId, {
+            onSuccess,
+            onError: err => toast.add({ type: 'error', title: 'Помилка', description: err.message }),
+            onSettled: () => {
+                actionPending.current = false;
+            },
+        });
+    };
 
     const handleCall = () => {
-        call.mutate(undefined, {
-            onSuccess: result => toast.add({
+        runAction(call, undefined, result => {
+            toast.add({
                 type: 'success',
                 title: result.nextTicket ? 'Пацієнта викликано' : 'У черзі немає пацієнтів',
-            }),
-            onError: handleError,
+            });
         });
     };
 
     const handleComplete = () => {
-        complete.mutate(currentTicket._id, {
-            onSuccess: () => toast.add({ type: 'success', title: 'Прийом завершено' }),
-            onError: handleError,
+        runAction(complete, currentTicket._id, () => {
+            toast.add({ type: 'success', title: 'Прийом завершено' });
+        });
+    };
+
+    const handleNoShow = () => {
+        runAction(noShow, selectedId, () => {
+            setSelectedId(null);
+            toast.add({ type: 'success', title: 'Неявку позначено' });
         });
     };
 
@@ -78,6 +99,7 @@ export const DoctorQueuePage = () => {
                     disabled={busy}
                     onCall={handleCall}
                     onComplete={handleComplete}
+                    onNoShow={() => setSelectedId(currentTicket._id)}
                 />
             )}
             {!isError && waitingTickets.length > 0 && (
@@ -97,6 +119,15 @@ export const DoctorQueuePage = () => {
                         <QueueTicketCard key={ticket._id} ticket={ticket} />
                     ))}
                 </details>
+            )}
+            {!isError && currentTicket && selectedId === currentTicket._id && (
+                <NoShowDialog
+                    ticket={currentTicket}
+                    disabled={busy}
+                    isPending={noShow.isPending}
+                    onCancel={() => setSelectedId(null)}
+                    onConfirm={handleNoShow}
+                />
             )}
         </div>
     );
