@@ -1,3 +1,5 @@
+import { CurrentTicketCard } from '@/features/tickets/components/CurrentTicketCard';
+import { QueueTicketCard } from '@/features/tickets/components/QueueTicketCard';
 import { RefreshCw, Ticket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGetDoctorQueue } from '@/features/tickets/hooks';
@@ -44,6 +46,30 @@ export const DoctorQueuePage = () => {
                         {finishedTickets.length ? 'Чергу на сьогодні завершено' : 'На сьогодні немає талонів'}
                     </p>
                 </div>
+            )}
+            {data && !isError && !empty && (
+                <CurrentTicketCard
+                    ticket={currentTicket}
+                    next={waitingTickets[0]}
+                />
+            )}
+            {!isError && waitingTickets.length > 0 && (
+                <section className='space-y-3'>
+                    <h2 className='text-lg font-semibold'>Очікують ({waitingTickets.length})</h2>
+                    {waitingTickets.map(ticket => (
+                        <QueueTicketCard key={ticket._id} ticket={ticket} />
+                    ))}
+                </section>
+            )}
+            {!isError && finishedTickets.length > 0 && (
+                <details className='space-y-3'>
+                    <summary className='cursor-pointer text-lg font-semibold'>
+                        Завершені прийоми та неявки ({finishedTickets.length})
+                    </summary>
+                    {finishedTickets.map(ticket => (
+                        <QueueTicketCard key={ticket._id} ticket={ticket} />
+                    ))}
+                </details>
             )}
         </div>
     );
