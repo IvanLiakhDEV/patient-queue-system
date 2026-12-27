@@ -6,3 +6,4 @@ export const queueRouter = Router();
 
 queueRouter.use(requireRole('doctor'));
 queueRouter.get('/', QueueController.getQueue);
+queueRouter.post('/call-next', QueueController.callNext);

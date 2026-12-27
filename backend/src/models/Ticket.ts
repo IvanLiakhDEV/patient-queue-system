@@ -58,6 +58,11 @@ ticketSchema.set('toJSON', { versionKey: false });
 ticketSchema.index({ doctorId: 1, date: 1, number: 1 }, { unique: true });
 ticketSchema.index({ doctorId: 1, date: 1, status: 1 });
 
+ticketSchema.index(
+    { doctorId: 1, date: 1 },
+    { unique: true, partialFilterExpression: { status: 'called' } },
+);
+
 export type TicketDocument = InferSchemaType<typeof ticketSchema>;
 
 export const Ticket = model('Ticket', ticketSchema);

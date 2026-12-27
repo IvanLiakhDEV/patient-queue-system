@@ -6,4 +6,9 @@ export class QueueController {
         const data = await queue.getQueue(req.user!._id.toString());
         res.json({ success: true, data });
     });
+
+    static callNext = catchAsyncErrors(async (req, res) => {
+        const data = await queue.callNext(req.user!._id.toString());
+        res.json({ success: true, data });
+    });
 }

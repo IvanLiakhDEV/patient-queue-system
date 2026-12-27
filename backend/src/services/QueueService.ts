@@ -1,3 +1,4 @@
+import mongoose, { type ClientSession } from 'mongoose';
 import { Doctor } from '../models/Doctor.js';
 import { Ticket } from '../models/Ticket.js';
 import { CLINIC_TIMEZONE } from '../config/clinic.js';
@@ -41,4 +42,24 @@ export const getQueue = async (userId: string) => {
         waitingTickets: items.filter(t => t.status === 'waiting'),
         finishedTickets: items.filter(t => t.status === 'completed' || t.status === 'no_show'),
     };
+};
+
+type QueueScope = Awaited<ReturnType<typeof queueScope>>;
+
+const callNextTicket = async (scope: QueueScope, session: ClientSession) => {
+    const current = await Ticket.exists({ ...scope, status: 'called' }).session(session);
+    if (current) throw new AppError('Пацієнта вже викликано', 409);
+
+    return Ticket.findOneAndUpdate(
+        { ...scope, status: 'waiting' },
+        { status: 'called', calledAt: new Date() },
+        { sort: queueOrder, returnDocument: 'after', session },
+    ).select('number status calledAt completedAt');
+};
+
+export const callNext = async (userId: string) => {
+    const scope = await queueScope(userId);
+    return mongoose.connection.transaction(async session => ({
+        nextTicket: await callNextTicket(scope, session),
+    }));
 };
