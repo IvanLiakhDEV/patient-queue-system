@@ -114,24 +114,24 @@ export const getMyAppointments = async (patientId: string, { filter, page, limit
 };
 
 export const cancelAppointment = async (appointmentId: string, patientId: string) => {
-    const appointment = await Appointment.findById(appointmentId);
-    if (!appointment) {
-        throw new AppError('Запис не знайдено', 404);
-    }
-
-    if (appointment.patientId.toString() !== patientId) {
-        throw new AppError('Доступ заборонено: це не ваш запис', 403);
-    }
-
-    if (appointment.status !== 'booked') {
-        throw new AppError('Можна скасувати лише активний запис', 400);
-    }
-
-    if (appointment.startTime.getTime() <= Date.now()) {
-        throw new AppError('Неможливо скасувати запис, час якого вже минув', 400);
-    }
-
     return mongoose.connection.transaction(async session => {
+        const appointment = await Appointment.findById(appointmentId).session(session);
+        if (!appointment) {
+            throw new AppError('Запис не знайдено', 404);
+        }
+
+        if (appointment.patientId.toString() !== patientId) {
+            throw new AppError('Доступ заборонено: це не ваш запис', 403);
+        }
+
+        if (appointment.status !== 'booked') {
+            throw new AppError('Можна скасувати лише активний запис', 400);
+        }
+
+        if (appointment.startTime.getTime() <= Date.now()) {
+            throw new AppError('Неможливо скасувати запис, час якого вже минув', 400);
+        }
+
         appointment.status = 'cancelled';
         await appointment.save({ session });
         await cancelTicketByAppointmentId(appointment._id, session);
