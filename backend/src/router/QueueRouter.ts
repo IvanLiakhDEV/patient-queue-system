@@ -11,4 +11,5 @@ queueRouter.get('/', QueueController.getQueue);
 queueRouter.post('/call-next', QueueController.callNext);
 
 const validateTicket = validateRequest(ticketParamsSchema, 'params');
-queueRouter.patch('/:ticketId/complete', validateTicket, QueueController.complete);
+queueRouter.patch('/:ticketId/complete', validateTicket, QueueController.finish('completed'));
+queueRouter.patch('/:ticketId/no-show', validateTicket, QueueController.finish('no_show'));

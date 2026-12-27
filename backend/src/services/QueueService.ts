@@ -65,8 +65,7 @@ export const callNext = async (userId: string) => {
     }));
 };
 
-export const completeTicket = async (userId: string, ticketId: string) => {
-    const status = 'completed';
+export const finishCurrentTicket = async (userId: string, ticketId: string, status: 'completed' | 'no_show') => {
     const scope = await queueScope(userId);
     return mongoose.connection.transaction(async session => {
         const ticket = await Ticket.findOne({ ...scope, _id: ticketId })
@@ -85,7 +84,7 @@ export const completeTicket = async (userId: string, ticketId: string) => {
         if (!result.matchedCount) throw new AppError('Активний запис не знайдено', 409);
 
         ticket.status = status;
-        ticket.completedAt = new Date();
+        if (status === 'completed') ticket.completedAt = new Date();
         await ticket.save({ session });
         const nextTicket = await callNextTicket(scope, session);
         return { finishedTicket: ticket, nextTicket };
