@@ -1,3 +1,4 @@
+import { queueRouter } from './QueueRouter.js';
 import { Router } from 'express';
 import { verifyJWT } from '../middlewares/verifyJWT.js';
 import { validateRequest } from '../middlewares/validateRequest.js';
@@ -8,6 +9,7 @@ import { getDoctorSlotsQuerySchema } from '../zodSchemas/appointmentSchema.js';
 export const doctorRouter = Router();
 
 doctorRouter.use(verifyJWT);
+doctorRouter.use('/queue', queueRouter);
 
 doctorRouter.get('/', validateRequest(getDoctorsQuerySchema, 'query'), DoctorController.getDoctors);
 doctorRouter.get(

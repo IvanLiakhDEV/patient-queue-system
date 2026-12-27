@@ -1,0 +1,9 @@
+import * as queue from '../services/QueueService.js';
+import { catchAsyncErrors } from '../utils/catchAsyncErrors.js';
+
+export class QueueController {
+    static getQueue = catchAsyncErrors(async (req, res) => {
+        const data = await queue.getQueue(req.user!._id.toString());
+        res.json({ success: true, data });
+    });
+}
