@@ -4,6 +4,7 @@ import { NAV_ICONS } from '@/lib/constants';
 import { useAuth } from '@/features/auth/hooks';
 import { NAV_ITEMS } from '@/features/auth/roles';
 import { cn } from '@/lib/utils';
+import { UserNav } from '@/features/auth/components/UserNav';
 
 export const AppLayout = () => {
     const { user } = useAuth();
@@ -13,16 +14,16 @@ export const AppLayout = () => {
 
     return (
         <div className='flex min-h-dvh flex-col bg-background text-foreground'>
-            <header className='sticky top-0 z-20 hidden h-16 border-b border-border bg-card sm:flex'>
+            <header className='sticky top-0 z-20 flex h-14 border-b border-border bg-card sm:h-16'>
                 <div className='mx-auto flex w-full max-w-7xl items-center h-full gap-6 px-4'>
-                    <div className='flex gap-4  font-bold items-center cursor-default'>
+                    <div className='flex gap-4  font-bold items-center cursor-default shrink-0'>
                         <ActivityIcon
                             alt='Logo'
                             className='max-w-[1em] max-h-[1em] text-[#fcb603]'
                         />
                         <p>Patient Queue</p>
                     </div>
-                    <nav className='flex items-center gap-1.5 justify-between'>
+                    <nav className='hidden items-center gap-1.5 sm:flex'>
                         {navItems.map(item => (
                             <NavLink
                                 key={item.to}
@@ -40,6 +41,9 @@ export const AppLayout = () => {
                             </NavLink>
                         ))}
                     </nav>
+                    <div className='ml-auto max-h-min'>
+                        <UserNav />
+                    </div>
                 </div>
             </header>
 
