@@ -1,15 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './clinic.js';
-
-const button = (page, name) => page.getByRole('button', { name, exact: true });
-
-const login = async (page, account) => {
-    await page.goto('/auth');
-    await page.getByLabel('Електронна пошта').fill(account.email);
-    await page.locator('input[name="password"]').fill(account.password);
-    await button(page, 'Увійти').click();
-    await expect(page).not.toHaveURL(/\/auth$/);
-};
+import { button, login } from './actions.js';
 
 test('TC-01 Гість не може відкрити чергу лікаря', async ({ page }) => {
     await page.goto('/doctor/queue');

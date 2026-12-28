@@ -6,7 +6,7 @@ import User from '../../backend/src/models/User.ts';
 import { Doctor } from '../../backend/src/models/Doctor.ts';
 import { Appointment } from '../../backend/src/models/Appointment.ts';
 import { Ticket } from '../../backend/src/models/Ticket.ts';
-import { getClinicDateString, zonedMinutesToUtc } from '../../backend/src/utils/dateTime.ts';
+import { getClinicDateString, getDayOfWeek, zonedMinutesToUtc } from '../../backend/src/utils/dateTime.ts';
 
 const requireBackend = createRequire(new URL('../../backend/package.json', import.meta.url));
 const mongoose = requireBackend('mongoose');
@@ -27,8 +27,7 @@ export const test = base.extend({
     clinic: async ({ database }, provide) => {
         const password = randomUUID();
         const users = [];
-        const visits = [];
-        const tickets = [];
+        const registration = { email: randomUUID() + '@example.test', password };
 
         const createUser = async (role, firstName) => {
             const email = randomUUID() + '@example.test';
@@ -42,6 +41,13 @@ export const test = base.extend({
         const zone = env.CLINIC_TIMEZONE || 'Europe/Kyiv';
         const date = getClinicDateString(new Date(), zone);
 
+        const openBooking = async () => {
+            const dayOfWeek = (getDayOfWeek(date) + 1) % 7;
+            const schedule = [{ dayOfWeek, startTime: '09:00', endTime: '09:40' }];
+            await Doctor.updateOne({ _id: doctorId }, { schedule });
+            return '/doctors/' + doctorId;
+        };
+
         const addTicket = async (patient, number) => {
             const startTime = zonedMinutesToUtc(date, 540 + number * 20, zone);
             const visit = new Appointment({
@@ -50,10 +56,8 @@ export const test = base.extend({
                 startTime,
                 endTime: new Date(startTime.getTime() + 20 * 60000),
             });
-            visits.push(visit._id);
             await visit.save();
             const ticket = new Ticket({ appointmentId: visit._id, doctorId, number, date });
-            tickets.push(ticket._id);
             await ticket.save();
         };
 
@@ -69,11 +73,14 @@ export const test = base.extend({
                 appointmentDuration: 20,
                 schedule: [],
             });
-            await provide({ doctor, patient, createUser, addTicket });
+            await provide({ doctor, patient, createUser, addTicket, registration, openBooking });
         } finally {
-            await Ticket.deleteMany({ _id: { $in: tickets }, doctorId });
-            await Appointment.deleteMany({ _id: { $in: visits }, doctorId });
+            const filter = { doctorId, patientId: { $in: users } };
+            const visits = await Appointment.distinct('_id', filter);
+            await Ticket.deleteMany({ appointmentId: { $in: visits }, doctorId });
+            await Appointment.deleteMany(filter);
             await Doctor.deleteOne({ _id: doctorId, userId: { $in: users } });
+            await User.deleteOne({ email: registration.email, role: 'patient' });
             await User.deleteMany({ _id: { $in: users } });
         }
     },
