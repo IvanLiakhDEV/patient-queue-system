@@ -14,7 +14,7 @@ export const DoctorQueuePage = () => {
     const complete = useCompleteVisit();
     const noShow = useMarkNoShow();
     const [selectedId, setSelectedId] = useState(null);
-    const busy = noShow.isPending || isFetching || call.isPending || complete.isPending;
+    const busy = noShow.isPending || call.isPending || complete.isPending;
 
     const actionPending = useRef(false);
 
@@ -69,7 +69,7 @@ export const DoctorQueuePage = () => {
                 <Button
                     variant='outline'
                     className='h-11 text-base'
-                    disabled={busy}
+                    disabled={busy || isFetching}
                     onClick={() => refetch()}>
                     <RefreshCw className={isFetching ? 'animate-spin' : ''} />
                     Оновити

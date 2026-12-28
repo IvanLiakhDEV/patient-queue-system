@@ -16,6 +16,7 @@ export const useGetDoctorQueue = () =>
     useQuery({
         queryKey: queueKey,
         queryFn: getDoctorQueue,
+        refetchInterval: 30 * 1000,
         staleTime: 0,
     });
 
