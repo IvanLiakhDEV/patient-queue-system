@@ -147,6 +147,23 @@ export const MyTicketPage = () => {
                                         </Badge>
                                     </div>
 
+                                    {ticket.status === 'waiting' && ticket.queuePosition != null && (
+                                        <div className='flex flex-wrap gap-x-8 gap-y-2 rounded-lg bg-secondary px-4 py-3'>
+                                            <div>
+                                                <p className='text-sm text-muted-foreground'>Позиція в черзі</p>
+                                                <p className='text-lg font-semibold'>{ticket.queuePosition}</p>
+                                            </div>
+                                            <div>
+                                                <p className='text-sm text-muted-foreground'>Орієнтовне очікування</p>
+                                                <p className='text-lg font-semibold'>
+                                                    {ticket.queuePosition === 1
+                                                        ? 'Ви наступні'
+                                                        : `${ticket.estimatedWaitMinutes} хв`}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     {isCalled && (
                                         <div className='flex items-center gap-2.5 rounded-lg bg-signal/20 px-4 py-3 text-base font-medium text-foreground'>
                                             <BellRing className='size-5 shrink-0 text-status-called' />
