@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import type {} from './src/types/express.js';
 import express from 'express';
 import { connectToDB } from './db/connect.js';
 import userRouter from './src/router/UserRouter.js';
