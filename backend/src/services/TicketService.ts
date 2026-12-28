@@ -149,13 +149,13 @@ export const getMyTickets = async (patientId: string) => {
         return [];
     }
 
-    return Ticket.find({
+    const tickets = await Ticket.find({
         date: todayDate,
         appointmentId: { $in: appointments.map(appointment => appointment._id) },
         status: { $ne: 'cancelled' },
     })
         .populate('appointmentId', 'startTime endTime status')
-        .populate({
+        .populate<{ doctorId: { _id: Types.ObjectId; appointmentDuration: number } | null }>({
             path: 'doctorId',
             select: 'specialty cabinet floor appointmentDuration userId',
             populate: {
@@ -165,4 +165,24 @@ export const getMyTickets = async (patientId: string) => {
         })
         .sort({ number: 1 })
         .lean();
+
+    return Promise.all(
+        tickets.map(async ticket => {
+            const doctor = ticket.doctorId;
+            if (ticket.status !== 'waiting' || !doctor) return ticket;
+
+            const ahead = await Ticket.countDocuments({
+                doctorId: doctor._id,
+                date: todayDate,
+                status: 'waiting',
+                number: { $lt: ticket.number },
+            });
+
+            return {
+                ...ticket,
+                queuePosition: ahead + 1,
+                estimatedWaitMinutes: ahead * doctor.appointmentDuration,
+            };
+        }),
+    );
 };
