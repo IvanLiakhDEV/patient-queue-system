@@ -10,6 +10,8 @@ import { appointmentRouter } from './src/router/AppointmentRouter.js';
 import { doctorRouter } from './src/router/DoctorRouter.js';
 import { ticketRouter } from './src/router/TicketRouter.js';
 import { startDailyTicketsJob } from './src/jobs/dailyTicketsJob.js';
+import { generateDailyTickets } from './src/services/TicketService.js';
+
 const PORT = process.env.PORT || 5000;
 const app = express();
 
@@ -21,6 +23,15 @@ app.use(
     }),
 );
 app.use(cookieParser());
+app.get('/cron/daily-tickets', (req, res, next) => {
+    const secret = process.env.CRON_SECRET;
+    if (!secret || req.get('Authorization') !== `Bearer ${secret}`) {
+        res.sendStatus(401);
+        return;
+    }
+    next();
+});
+
 app.use(async (req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     try {
@@ -29,6 +40,11 @@ app.use(async (req, res, next) => {
     } catch {
         res.status(503).json({ success: false, message: 'База даних тимчасово недоступна' });
     }
+});
+
+app.get('/cron/daily-tickets', async (req, res) => {
+    const data = await generateDailyTickets();
+    res.json({ success: true, data });
 });
 
 app.use('/user', userRouter);
