@@ -5,6 +5,8 @@ export const useGetMyTickets = () => {
     return useQuery({
         queryKey: ['tickets', 'my'],
         queryFn: getMyTickets,
+        refetchInterval: 30 * 1000,
+        staleTime: 0,
     });
 };
 
@@ -14,6 +16,7 @@ export const useGetDoctorQueue = () =>
     useQuery({
         queryKey: queueKey,
         queryFn: getDoctorQueue,
+        refetchInterval: 30 * 1000,
         staleTime: 0,
     });
 
