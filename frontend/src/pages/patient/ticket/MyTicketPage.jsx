@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { BellRing, Clock, MapPin, Ticket as TicketIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { toast } from '@/components/ui/toast';
 import { useGetMyTickets } from '@/features/tickets/hooks';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +45,22 @@ const formatTimeRange = appointment => {
 
 export const MyTicketPage = () => {
     const { data: tickets = [], isLoading, isError, error } = useGetMyTickets();
+    const previousStatuses = useRef(new Map());
+
+    useEffect(() => {
+        for (const ticket of tickets) {
+            if (ticket.status !== 'called' || previousStatuses.current.get(ticket._id) !== 'waiting') continue;
+
+            const cabinet = ticket.doctorId?.cabinet;
+            toast.add({
+                type: 'success',
+                title: `Вас викликано за талоном ${formatTicketNumber(ticket.number)}`,
+                description: cabinet ? `Підійдіть до кабінету ${cabinet}.` : 'Підійдіть до лікаря.',
+            });
+        }
+
+        previousStatuses.current = new Map(tickets.map(ticket => [ticket._id, ticket.status]));
+    }, [tickets]);
 
     const [todayLabel] = useState(() =>
         new Date().toLocaleDateString('uk-UA', {
