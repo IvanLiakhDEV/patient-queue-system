@@ -11,6 +11,7 @@ const adminRouter = Router();
 adminRouter.use(verifyJWT, requireRole('admin'));
 
 adminRouter.post('/doctors', validateRequest(createDoctorSchema, 'body'), AdminController.createDoctor);
+adminRouter.delete('/doctors/:id', validateRequest(doctorIdParamsSchema, 'params'), AdminController.deleteDoctor);
 adminRouter.patch(
     '/doctors/:id',
     validateRequest(doctorIdParamsSchema, 'params'),

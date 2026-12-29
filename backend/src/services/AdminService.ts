@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Appointment } from '../models/Appointment.js';
+import { Ticket } from '../models/Ticket.js';
 import User from '../models/User.js';
 import { CABINET_CONFLICT, Doctor } from '../models/Doctor.js';
 import { AppError } from '../utils/error.js';
@@ -29,6 +30,23 @@ export const addDoctor = async (data: CreateDoctorBody) => {
         return { user, doctor };
     });
 };
+export const deleteDoctor = async (id: string) => {
+    await mongoose.connection.transaction(async session => {
+        const doctor = await Doctor.findById(id).session(session);
+        if (!doctor) throw new AppError('Лікаря не знайдено', 404);
+        if (doctor.isActive !== false) throw new AppError('Спочатку деактивуйте лікаря', 409);
+
+        const hasAppointments = await Appointment.exists({ doctorId: id }).session(session);
+        if (hasAppointments || (await Ticket.exists({ doctorId: id }).session(session))) {
+            throw new AppError('Неможливо видалити лікаря, який має записи або талони, навіть скасовані', 409);
+        }
+
+        const user = await User.deleteOne({ _id: doctor.userId, role: 'doctor' }, { session });
+        if (!user.deletedCount) throw new AppError('Обліковий запис лікаря не знайдено', 409);
+        await doctor.deleteOne({ session });
+    });
+};
+
 export const updateDoctor = async (id: string, data: UpdateDoctorBody) => {
     const { firstName, lastName, ...doctorFields } = data;
 
