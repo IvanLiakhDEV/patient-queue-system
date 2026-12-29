@@ -13,7 +13,6 @@ import {
     PaginationPrevious,
 } from '@/components/ui/pagination';
 import { CreateDoctorDialog } from '@/features/doctors/components/CreateDoctorDialog';
-import { ToggleDoctorDialog } from '@/features/doctors/components/ToggleDoctorDialog';
 
 export const Doctors = () => {
     const [page, setPage] = useState(1);
@@ -45,6 +44,9 @@ export const Doctors = () => {
             <main className='space-y-4'>
                 <DoctorsList
                     doctors={doctors}
+                    onDeleted={() => {
+                        if (page > 1 && doctors.length === 1) setPage(page - 1);
+                    }}
                     isLoading={isLoading}
                     isError={isError}
                     error={error}

@@ -44,6 +44,14 @@ export const createDoctor = async data => {
     }
 };
 
+export const deleteDoctor = async id => {
+    try {
+        await api.delete(`/admin/doctors/${id}`);
+    } catch (err) {
+        throw new Error(err.response?.data?.message || 'Не вдалося видалити лікаря');
+    }
+};
+
 export const updateDoctor = async ({ id, data }) => {
     try {
         const response = await api.patch(`/admin/doctors/${id}`, data);
