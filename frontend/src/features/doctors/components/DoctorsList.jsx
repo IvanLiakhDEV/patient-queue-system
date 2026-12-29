@@ -15,8 +15,10 @@ import { ToggleDoctorDialog } from './ToggleDoctorDialog';
 import { useUpdateDoctor } from '../hooks';
 import { toast } from '@/components/ui/toast';
 import { EditDoctorDialog } from './EditDoctorDialog';
+import { DeleteDoctorDialog } from './DeleteDoctorDialog';
 
-export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
+export const DoctorsList = ({ doctors, isLoading, isError, error, onDeleted }) => {
+    const [doctorToDelete, setDoctorToDelete] = useState(null);
     const [doctorToToggle, setDoctorToToggle] = useState(null);
     const [doctorToEdit, setDoctorToEdit] = useState(null);
 
@@ -143,6 +145,13 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                                                     className={cn(doctor.isActive && 'text-destructive focus:text-destructive')}>
                                                     {doctor.isActive ? 'Деактивувати' : 'Активувати'}
                                                 </DropdownMenuItem>
+                                                {doctor.isActive === false && (
+                                                    <DropdownMenuItem
+                                                        variant='destructive'
+                                                        onClick={() => setDoctorToDelete(doctor)}>
+                                                        Видалити
+                                                    </DropdownMenuItem>
+                                                )}
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>
@@ -174,6 +183,13 @@ export const DoctorsList = ({ doctors, isLoading, isError, error }) => {
                     });
                 }}
             />
+            {doctorToDelete && (
+                <DeleteDoctorDialog
+                    doctor={doctorToDelete}
+                    onClose={() => setDoctorToDelete(null)}
+                    onDeleted={onDeleted}
+                />
+            )}
             <EditDoctorDialog
                 doctor={doctorToEdit}
                 open={Boolean(doctorToEdit)}

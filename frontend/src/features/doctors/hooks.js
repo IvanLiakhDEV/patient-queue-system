@@ -1,5 +1,5 @@
 import queryClient from '@/lib/queryClient';
-import { createDoctor, getDoctorById, getDoctors, getDoctorSlots, updateDoctor } from './api';
+import { createDoctor, deleteDoctor, getDoctorById, getDoctors, getDoctorSlots, updateDoctor } from './api';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useFieldArray } from 'react-hook-form';
 import { DAYS_OF_WEEK } from '@/lib/constants';
@@ -39,6 +39,16 @@ export const useUpdateDoctor = () => {
         },
     });
 };
+export const useDeleteDoctor = () =>
+    useMutation({
+        mutationFn: deleteDoctor,
+        onSuccess: (_, id) => {
+            queryClient.removeQueries({ queryKey: ['doctor', id] });
+            queryClient.removeQueries({ queryKey: ['doctor-slots', id] });
+            return queryClient.invalidateQueries({ queryKey: ['doctors'] });
+        },
+    });
+
 export const useDoctorSchedule = ({ control, getValues }) => {
     const { fields, append, remove } = useFieldArray({
         control,
