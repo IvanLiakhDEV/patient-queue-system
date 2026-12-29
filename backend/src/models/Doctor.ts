@@ -61,6 +61,7 @@ const doctorSchema = new Schema(
             type: [workingDaySchema],
             default: [],
         },
+        cabinetVerified: { type: Boolean, select: false },
         isActive: {
             type: Boolean,
             default: true,
@@ -68,6 +69,13 @@ const doctorSchema = new Schema(
     },
     { timestamps: true },
 );
+
+doctorSchema.index(
+    { floor: 1, cabinet: 1 },
+    { unique: true, partialFilterExpression: { isActive: true, cabinetVerified: true } },
+);
+
+export const CABINET_CONFLICT = 'Цей кабінет на вказаному поверсі вже зайнятий іншим лікарем';
 
 export type WorkingDay = InferSchemaType<typeof workingDaySchema>;
 export type DoctorDocument = InferSchemaType<typeof doctorSchema>;

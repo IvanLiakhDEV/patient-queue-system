@@ -1,18 +1,31 @@
 import mongoose from 'mongoose';
 import { Appointment } from '../models/Appointment.js';
 import User from '../models/User.js';
-import { Doctor } from '../models/Doctor.js';
+import { CABINET_CONFLICT, Doctor } from '../models/Doctor.js';
 import { AppError } from '../utils/error.js';
 import { CreateDoctorBody, UpdateDoctorBody } from '../zodSchemas/doctorSchema.js';
 import { timeToMinutes } from '../utils/timeToMinutes.js';
+
+const checkCabinet = async (floor: string, cabinet: string, session: mongoose.ClientSession, id?: string) => {
+    const occupied = await Doctor.exists({
+        floor,
+        cabinet,
+        isActive: true,
+        ...(id && { _id: { $ne: id } }),
+    }).session(session);
+
+    if (occupied) throw new AppError(CABINET_CONFLICT, 409);
+};
+
 export const addDoctor = async (data: CreateDoctorBody) => {
     const { firstName, lastName, email, password, ...profile } = data;
     return mongoose.connection.transaction(async session => {
         if (await User.exists({ email }).session(session)) {
             throw new AppError('Користувач з таким email вже існує', 409);
         }
-        const [user] = await User.create([{ firstName, lastName, email, password, role: 'doctor' }], { session: session });
-        const [doctor] = await Doctor.create([{ ...profile, userId: user._id }], { session: session });
+        await checkCabinet(profile.floor, profile.cabinet, session);
+        const [user] = await User.create([{ firstName, lastName, email, password, role: 'doctor' }], { session });
+        const [doctor] = await Doctor.create([{ ...profile, userId: user._id, cabinetVerified: true }], { session });
         return { user, doctor };
     });
 };
@@ -66,6 +79,10 @@ export const updateDoctor = async (id: string, data: UpdateDoctorBody) => {
 
         if (Object.keys(doctorFields).length > 0) {
             doctor.set(doctorFields);
+            if (doctor.isActive && doctor.isModified(['floor', 'cabinet', 'isActive'])) {
+                await checkCabinet(doctor.floor, doctor.cabinet, session, id);
+                doctor.cabinetVerified = true;
+            }
             await doctor.save({ session });
         }
 
