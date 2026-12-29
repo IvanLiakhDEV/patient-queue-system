@@ -38,6 +38,7 @@ export const test = base.extend({
         };
 
         const doctorId = new database.Types.ObjectId();
+        const cabinet = 'E2E-' + doctorId.toString();
         const zone = env.CLINIC_TIMEZONE || 'Europe/Kyiv';
         const date = getClinicDateString(new Date(), zone);
 
@@ -68,18 +69,23 @@ export const test = base.extend({
                 _id: doctorId,
                 userId: doctor.id,
                 specialty: 'Тест E2E',
-                cabinet: 'E2E',
+                cabinet,
                 floor: 'E2E',
                 appointmentDuration: 20,
                 schedule: [],
             });
-            await provide({ doctor, patient, createUser, addTicket, registration, openBooking });
+            await provide({ doctor, patient, createUser, addTicket, registration, openBooking, cabinet });
         } finally {
             const filter = { doctorId, patientId: { $in: users } };
             const visits = await Appointment.distinct('_id', filter);
             await Ticket.deleteMany({ appointmentId: { $in: visits }, doctorId });
             await Appointment.deleteMany(filter);
             await Doctor.deleteOne({ _id: doctorId, userId: { $in: users } });
+            const newDoctor = await User.findOne({ email: registration.email, role: 'doctor' });
+            if (newDoctor) {
+                await Doctor.deleteOne({ userId: newDoctor._id });
+                await User.deleteOne({ _id: newDoctor._id });
+            }
             await User.deleteOne({ email: registration.email, role: 'patient' });
             await User.deleteMany({ _id: { $in: users } });
         }
